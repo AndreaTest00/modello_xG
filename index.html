@@ -1,0 +1,1172 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serie A 2026/27 — Modello Calibrato Over 2.5 &amp; Analytics Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>:root{--background:#0f172a;--card:#1e293b;--border:#334155;--foreground:#f8fafc;--muted-foreground:#94a3b8;--primary:#38bdf8;--primary-foreground:#0f172a;--accent:#334155;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-2:#60a5fa;--chart-3:#a78bfa;}</style><style>
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn[data-active="true"] {
+      background: var(--accent);
+      color: var(--foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .bar-fill { transition: width 0.35s ease; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="inline-flex flex-wrap items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] mb-2">
+          <span>Serie A 2026/27 (150 gare • 15 giornate)</span>
+          <span>•</span>
+          <span>xG + Passaggi Chiave + Casa/Trasferta + Ultime 5</span>
+          <span>•</span>
+          <span>Validato Walk-Forward</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">Serie A 2026/27 — Modello Over 2.5 &amp; Lab Tattico</h1>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">
+          Modello statistico calibrato sui dati reali <strong>2026/27</strong> (incrocio Casa vs Trasferta, Stagione corretta per avversari, Ultime 5 e qualità tattica). <em>Cartellini gialli esclusi dal modello predittivo perché fortemente dipendenti dall'arbitro.</em>
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center shrink-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">xG Medi 26/27</div>
+          <div class="text-lg font-bold tabular-nums text-[var(--primary)]">3,06</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Over 2.5 26/27</div>
+          <div class="text-lg font-bold tabular-nums text-[var(--success)]">60,0%</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Corr. Mercato</div>
+          <div class="text-lg font-bold tabular-nums text-[var(--warning)]">r = 0,71</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2" role="tablist">
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer" data-tab="npxg" data-active="true">
+        ⚡ Predittore npxG (12 Fattori)
+      </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer" data-tab="simulator" data-active="false">
+        🎯 Modello Over 2.5 (2026/27)
+      </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer" data-tab="teams" data-active="false">
+        📊 Squadre 26/27 (Casa / Trasf / U5)
+      </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer" data-tab="validation" data-active="false">
+        ✅ Validazione &amp; Correlazioni 26/27
+      </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer" data-tab="history" data-active="false">
+        📚 Studio Storico (5 Stagioni &amp; Gialli)
+      </button>
+    </nav>
+
+    <!-- TAB 0: MULTIVARIATE npxG TEAM PREDICTOR (12 FEATURES RIDGE) -->
+    <section id="tab-npxg" class="space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Predittore Multivariato npxG (senza rigori) — Squadra Casa vs Trasferta</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Modello <strong>Ridge a 12 variabili</strong> validato in Cross-Validation su 220 gare-squadra 2026/27 (<strong>r = +0,42</strong>, in trasferta <strong>+0,46</strong>, MAE 0,56 npxG). Combina Stagione + Ultime 5 + Casa/Trasferta + Difesa avversaria + Possesso + Passaggi Chiave + Muro Difensivo.</p>
+          </div>
+          <button id="npxg-swap" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 cursor-pointer font-medium self-start md:self-auto">
+            ⇄ Inverti Casa / Trasferta
+          </button>
+        </div>
+
+        <!-- Quick Match Presets -->
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="text-xs font-semibold">Esempi rapidi &amp; Giornata 16 (clicca per vedere gli npxG separati):</div>
+          <div id="npxg-quick-bar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Selectors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">🏠 Squadra in Casa</span>
+            <select id="npxg-home" class="w-full text-sm font-semibold bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-[var(--foreground)]"></select>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">✈️ Squadra in Trasferta</span>
+            <select id="npxg-away" class="w-full text-sm font-semibold bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-[var(--foreground)]"></select>
+          </label>
+        </div>
+
+        <!-- Main npxG Scoreboard + Derived Markets -->
+        <div id="npxg-scoreboard" class="grid grid-cols-1 lg:grid-cols-12 gap-4"></div>
+
+        <!-- Feature Contributions Breakdown for Home & Away -->
+        <div id="npxg-contrib" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <!-- Validation Note -->
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 text-xs text-[var(--muted-foreground)] flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <strong>Perché Ultime 5 + Stagione?</strong> Nel test out-of-sample (220 squadra-partita), <em>Ultime 5 + Stagione</em> ha battuto sia <em>Ultime 3</em> (troppo rumore di calendario) sia il modello <em>solo npxG</em>. Le variabili non-xG più pesanti scoperte dal modello: <strong>Differenziale Possesso (+0,073)</strong>, <strong>Passaggi Chiave (+0,059)</strong>, <strong>Corner concessi dalla difesa avversaria (+0,046)</strong> e <strong>Muro Difensivo / Spazzate+Blocchi (-0,032)</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: CALIBRATED OVER 2.5 SIMULATOR (2026/27) -->
+    <section id="tab-simulator" class="space-y-5 hidden">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Simulatore Incrocio Over 2.5 — Serie A 2026/27</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Incrocia l'attacco/difesa <strong>in Casa</strong> della squadra ospitante con l'attacco/difesa <strong>in Trasferta</strong> dell'ospite, la stagione corretta per avversari, le <strong>ultime 5 gare</strong> e 3 fattori tattici.</p>
+          </div>
+          <button id="swap-teams" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 cursor-pointer font-medium self-start md:self-auto">
+            ⇄ Inverti Casa / Trasferta
+          </button>
+        </div>
+
+        <!-- Matchday 16 Quick Selector -->
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">📅 Giornata 16 Serie A (19–20 Dicembre 2026) — clicca una partita reale:</span>
+            <span class="text-[var(--muted-foreground)] hidden sm:inline">Ordine per probabilità Over 2.5</span>
+          </div>
+          <div id="md16-bar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Team Selectors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">🏠 Squadra in Casa (usa profilo Casa + Stagione + Ultime 5)</span>
+            <select id="sim-home" class="w-full text-sm font-semibold bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-[var(--foreground)]"></select>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">✈️ Squadra in Trasferta (usa profilo Trasferta + Stagione + Ultime 5)</span>
+            <select id="sim-away" class="w-full text-sm font-semibold bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-[var(--foreground)]"></select>
+          </label>
+        </div>
+
+        <!-- Main Prediction Output -->
+        <div id="sim-main-cards" class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1"></div>
+
+        <!-- Value Checker (Bookmaker Odds vs Fair Odd) -->
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold">💎 Calcolatore di Valore (Quota Bookmaker vs Modello)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Inserisci le quote reali che vedi sul bookmaker per capire se la quota "bella" ha davvero valore matematico (+EV) o è sottopagata.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="flex items-center gap-1.5">
+                <span class="text-[var(--muted-foreground)]">Quota Over 2.5:</span>
+                <input id="odd-over" type="number" step="0.05" min="1.05" max="10" value="1.95" class="w-20 bg-[var(--card)] border border-[var(--border)] rounded-md px-2 py-1 font-mono font-semibold text-[var(--foreground)]" />
+              </label>
+              <label class="flex items-center gap-1.5">
+                <span class="text-[var(--muted-foreground)]">Under 2.5:</span>
+                <input id="odd-under" type="number" step="0.05" min="1.05" max="10" value="1.85" class="w-20 bg-[var(--card)] border border-[var(--border)] rounded-md px-2 py-1 font-mono font-semibold text-[var(--foreground)]" />
+              </label>
+            </div>
+          </div>
+          <div id="value-output" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Venue Head-to-Head Comparison & Last 5 -->
+        <div id="sim-h2h-venue" class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+        <div id="sim-last5" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Top Over & Top Under Matchups Explorer across all 380 combinations -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold">🔥 Top 6 Incroci più da Over 2.5 in Serie A 26/27</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Su tutte le 380 combinazioni Casa-Trasferta possibili. Clicca per caricare.</p>
+          </div>
+          <div id="top-over-list" class="space-y-1.5"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold">🧊 Top 6 Incroci più da Under 2.5 in Serie A 26/27</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Sfide tra difese solide, blocchi bassi o attacchi sterili. Clicca per caricare.</p>
+          </div>
+          <div id="top-under-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEAMS 2026/27 (OVERALL / HOME / AWAY / LAST 5) -->
+    <section id="tab-teams" class="space-y-4 hidden">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">Profili Squadre Serie A 2026/27 (15 giornate)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Filtra tra rendimento <strong>Totale</strong>, <strong>Solo Casa</strong>, <strong>Solo Trasferta</strong> o <strong>Ultime 5</strong>. Clicca una riga per vedere le ultime 5 partite.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex gap-1">
+              <button class="pill-btn tslice-btn text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer" data-slice="seas" data-active="true">Stagione</button>
+              <button class="pill-btn tslice-btn text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer" data-slice="home" data-active="false">🏠 Solo Casa</button>
+              <button class="pill-btn tslice-btn text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer" data-slice="away" data-active="false">✈️ Solo Trasferta</button>
+              <button class="pill-btn tslice-btn text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer" data-slice="l5" data-active="false">⚡ Ultime 5</button>
+            </div>
+            <select id="team-sort" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]">
+              <option value="totXG">Ordina: xG Totali (Fatti + Concessi)</option>
+              <option value="over25">Ordina: % Over 2.5</option>
+              <option value="xgF">Ordina: xG Fatti (Attacco)</option>
+              <option value="xgA">Ordina: xG Concessi (Fragilità Dif.)</option>
+              <option value="sotTot">Ordina: Tiri in Porta Totali</option>
+              <option value="xgPerShotF">Ordina: Qualità Tiro (xG/Tiro)</option>
+              <option value="kpF">Ordina: Passaggi Chiave Fatti</option>
+              <option value="htGoalRate">Ordina: % Gare con Gol 1°T</option>
+              <option value="clrTot">Ordina: Spazzate (Muro Dif.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-2">Squadra</th>
+                <th class="py-2 px-1.5 text-center">G</th>
+                <th class="py-2 px-1.5 text-right">Over 2.5</th>
+                <th class="py-2 px-1.5 text-right">GF / GS</th>
+                <th class="py-2 px-1.5 text-right">xGF / xGA</th>
+                <th class="py-2 px-1.5 text-right">TP F/S</th>
+                <th class="py-2 px-1.5 text-right">xG/Tiro</th>
+                <th class="py-2 px-1.5 text-right">Pass.Chiave</th>
+                <th class="py-2 px-1.5 text-right">Gol 1°T</th>
+                <th class="py-2 px-1.5 text-right">Poss%</th>
+                <th class="py-2 pl-1.5 text-right">Spazzate</th>
+              </tr>
+            </thead>
+            <tbody id="teams-table-body" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+          </table>
+        </div>
+
+        <div id="team-detail-panel" class="hidden bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VALIDATION & 2026/27 CORRELATIONS -->
+    <section id="tab-validation" class="space-y-5 hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Accordo col Mercato (senza usare quote!)</div>
+          <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--success)]">r = +0,71</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Su 110 gare walk-forward (G5–G15), usando solo statistiche di campo 2026/27.</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Previsione xG Futuri (Out-of-Sample)</div>
+          <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--primary)]">r = +0,34</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Quasi identica alle quote di chiusura dei bookmaker (r = +0,35).</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Range Probabilità Calibrate</div>
+          <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--warning)]">40% – 69%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Brier Score 0,2437 (batte nettamente la regola grezza Ultime 5: 0,2562).</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Walk-forward calibration & architecture -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-base font-semibold">Come funziona la formula calibrata (e perché è valida)</h2>
+          <div class="space-y-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+              <strong class="text-[var(--foreground)]">1. Incrocio Attacco × Difesa (Stagione corretta x avversari + Casa/Trasferta — peso 38%):</strong>
+              invece di sommare i totali, incrocia gli xG creati in Casa con gli xG concessi in Trasferta (smorzati con prior di 5 gare per non farsi ingannare da 2 sole trasferte) e corregge per la forza degli avversari affrontati.
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+              <strong class="text-[var(--foreground)]">2. Forma Ultime 5 pesata per recenza (peso 24%) + Concretezza Gol Casa/Trasf (18%) + Volume Tiri in Porta &amp; Passaggi Chiave (20%):</strong>
+              cattura sia i cambi di marcia recenti sia la bravura realizzativa reale degli attaccanti e dei portieri.
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+              <strong class="text-[var(--foreground)]">3. Modificatore Tattico (±12%):</strong>
+              premia le sfide con alta <em>Qualità del Tiro (xG/Tiro)</em> e alta <em>propensione a segnare nel 1° Tempo</em>, mentre frena le sfide con molte <em>Spazzate difensive</em> (blocco basso).
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+              <strong class="text-[var(--foreground)]">4. Freno Bayesiano (Shrinkage) + Distribuzione Negative Binomial:</strong>
+              riporta i picchi estremi del ~35% verso l'ancora strutturale della Serie A e tiene conto della varianza reale dei punteggi, eliminando le stime irrealistiche al 78–85%.
+            </div>
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Verifica Walk-Forward per Fasce (110 partite G5–G15)</h3>
+            <div class="grid grid-cols-3 gap-2 text-xs text-center tabular-nums">
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">Fascia Bassa (37 gare)</div>
+                <div class="text-sm font-bold mt-1">2,72 xG reali</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Stima media 47,8%</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">Fascia Media (37 gare)</div>
+                <div class="text-sm font-bold mt-1">3,06 xG reali</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Stima media 53,4%</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">Fascia Alta (36 gare)</div>
+                <div class="text-sm font-bold text-[var(--success)] mt-1">3,48 xG • 66,7% O2.5</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Stima media 59,3%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2026/27 Enriched Correlations -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold">Correlazioni Reali con Over 2.5 nella Serie A 2026/27</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Calcolate su tutte le 150 partite della stagione 2026/27 (dati xG + statistiche ESPN boxscore).</p>
+          </div>
+          <div id="corr-2627-chart" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORICAL STUDY (5 SEASONS & YELLOWS REFERENCE) -->
+    <section id="tab-history" class="space-y-4 hidden">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-base font-semibold">Riepilogo Studio Storico (1.670 partite Serie A 2022/23–2026/27 + 100 gare StatsBomb)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">🟨 Cosa abbiamo scoperto sui Gialli (perché esclusi dal modello)</div>
+            <p>I gialli dipendono fortemente dall'<strong>arbitro designato</strong> e dal contesto live: sfide equilibrate (<strong>4,32</strong> vs <strong>3,10</strong> nelle gare squilibrate), trasferta (<strong>+16,8%</strong>), favorita sotto al 45' (<strong>4,01</strong> vs <strong>3,44</strong>) e severità storica dei falli (<em>gialli/fallo</em> r = +0,19). Inoltre le direttive arbitrali hanno ridotto la media da 4,51 (22/23) a 3,29 (26/27).</p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">⚽ Cosa abbiamo scoperto su Passaggi, Difesa e Ultime 5</div>
+            <p>La semplice striscia di Over nelle ultime 5 gare da sola ha r = 0,04 (forte <em>regressione verso la media</em>). Funzionano invece la qualità delle occasioni (<strong>filtranti</strong> +0,23, <strong>xG/tiro</strong> +0,37, <strong>tiri in porta</strong> +0,41), il <strong>pressing/contropressing</strong> (+0,20) e i <strong>gol nel 1° tempo</strong> (+0,51), mentre <strong>spazzate</strong> (-0,14 / -0,26) e <strong>cross forzati</strong> segnalano difese chiuse da Under.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-xs md:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-3">Stagione</th>
+                <th class="py-2 px-2 text-right">Partite</th>
+                <th class="py-2 px-2 text-right">Gol/g</th>
+                <th class="py-2 px-2 text-right">Over 2.5</th>
+                <th class="py-2 px-2 text-right">Gialli/g</th>
+                <th class="py-2 pl-2 text-right">Falli/g</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] tabular-nums">
+              <tr><td class="py-2 pr-3">2022/23</td><td class="py-2 px-2 text-right">380</td><td class="py-2 px-2 text-right">2,56</td><td class="py-2 px-2 text-right">45,5%</td><td class="py-2 px-2 text-right">4,51</td><td class="py-2 pl-2 text-right">24,6</td></tr>
+              <tr><td class="py-2 pr-3">2023/24</td><td class="py-2 px-2 text-right">380</td><td class="py-2 px-2 text-right">2,61</td><td class="py-2 px-2 text-right">49,2%</td><td class="py-2 px-2 text-right">4,32</td><td class="py-2 pl-2 text-right">24,1</td></tr>
+              <tr><td class="py-2 pr-3">2024/25</td><td class="py-2 px-2 text-right">380</td><td class="py-2 px-2 text-right">2,56</td><td class="py-2 px-2 text-right">48,2%</td><td class="py-2 px-2 text-right">3,82</td><td class="py-2 pl-2 text-right">25,0</td></tr>
+              <tr><td class="py-2 pr-3">2025/26</td><td class="py-2 px-2 text-right">380</td><td class="py-2 px-2 text-right">2,43</td><td class="py-2 px-2 text-right">45,8%</td><td class="py-2 px-2 text-right">3,70</td><td class="py-2 pl-2 text-right">25,4</td></tr>
+              <tr class="bg-[var(--background)] font-semibold"><td class="py-2 pr-3">2026/27 (in corso)</td><td class="py-2 px-2 text-right">150</td><td class="py-2 px-2 text-right text-[var(--primary)]">3,07 (3,06 xG)</td><td class="py-2 px-2 text-right text-[var(--success)]">60,0%</td><td class="py-2 px-2 text-right text-[var(--warning)]">3,29</td><td class="py-2 pl-2 text-right">22,1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<footer class="max-w-6xl mx-auto mt-6 pt-4 border-t border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">Serie A 2026/27 Analytics Lab — Analisi statistica a scopo esplorativo e didattico (dati aggiornati alla 15ª giornata, 14/12/2026).</footer>
+  <script>
+    const MODEL = {"league":{"totXG":3.06,"totGoals":3.0667,"sot":9.8133,"kp":22.1533,"shotQ":0.10547,"htRate":0.72,"clr":47.18},"validation":{"n":110,"brierModel":0.2437,"logLossModel":0.6804,"rOverModel":0.0512,"rGoalsModel":0.1758,"rNextXGModel":0.3362,"rWithMarket":0.7052,"brierMarket":0.2372,"logLossMarket":0.667,"rOverMarket":0.1283,"rGoalsMarket":0.3014,"rNextXGMarket":0.3486,"minProb":42.4,"maxProb":65.5,"meanProb":53.4,"actualOverPct":60.9},"teams":[{"team":"Atalanta","played":15,"adjXGF":1.739,"adjXGA":1.756,"sosIndex":1.003,"seas":{"n":15,"gf":1.87,"ga":1.8,"over25":0.8,"xgF":1.75,"xgA":1.81,"sotF":5.93,"sotA":5.8,"xgPerShotF":0.1269,"xgPerShotA":0.1067,"kpF":10.6,"kpA":13.47,"htGoalRate":0.8,"clrTot":44.1,"possF":48.6,"passAcc":86.6,"longBallPct":9.0},"home":{"n":8,"gf":2.25,"ga":1.88,"over25":0.875,"xgF":2.12,"xgA":1.83,"sotF":7.12,"sotA":5.25,"xgPerShotF":0.1201,"xgPerShotA":0.1220,"kpF":12.75,"kpA":11.62,"htGoalRate":0.875,"clrTot":42.9,"possF":50.1,"passAcc":86.9,"longBallPct":7.8},"away":{"n":7,"gf":1.43,"ga":1.71,"over25":0.714,"xgF":1.33,"xgA":1.79,"sotF":4.57,"sotA":6.43,"xgPerShotF":0.1414,"xgPerShotA":0.0930,"kpF":8.14,"kpA":15.57,"htGoalRate":0.714,"clrTot":45.6,"possF":46.9,"passAcc":86.1,"longBallPct":10.6},"l5":{"n":5,"gf":2.46,"ga":1.34,"over25":0.86,"xgF":2.26,"xgA":1.59,"sotF":7.4,"sotA":5.53,"xgPerShotF":0.1567,"xgPerShotA":0.0971,"kpF":9.67,"kpA":11.75,"htGoalRate":0.86,"clrTot":47.2,"possF":48.6,"passAcc":85.4,"longBallPct":10.7},"last5Games":[{"date":"2026-11-08","opp":"Monza","venue":"Trasf","gf":1,"ga":0,"over25":0,"htGoals":0,"xgF":1.36,"xgA":1.35,"sotF":7,"sotA":7,"kpF":9,"clrTot":43},{"date":"2026-11-22","opp":"Inter","venue":"Casa","gf":4,"ga":4,"over25":1,"htGoals":3,"xgF":2.92,"xgA":3.33,"sotF":10,"sotA":6,"kpF":10,"clrTot":50},{"date":"2026-11-30","opp":"Lecce","venue":"Trasf","gf":2,"ga":1,"over25":1,"htGoals":3,"xgF":1.81,"xgA":1.62,"sotF":4,"sotA":8,"kpF":5,"clrTot":57},{"date":"2026-12-06","opp":"Lazio","venue":"Trasf","gf":2,"ga":2,"over25":1,"htGoals":3,"xgF":1.98,"xgA":1.1,"sotF":8,"sotA":5,"kpF":9,"clrTot":53},{"date":"2026-12-14","opp":"Genoa","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":1,"xgF":2.89,"xgA":0.99,"sotF":8,"sotA":3,"kpF":14,"clrTot":35}]},{"team":"Bologna","played":15,"adjXGF":1.534,"adjXGA":1.47,"sosIndex":1.013,"seas":{"n":15,"gf":1.27,"ga":1.13,"over25":0.467,"xgF":1.59,"xgA":1.47,"sotF":4.67,"sotA":3.8,"xgPerShotF":0.1160,"xgPerShotA":0.1194,"kpF":9.87,"kpA":9.6,"htGoalRate":0.6,"clrTot":46.2,"possF":47.5,"passAcc":83.9,"longBallPct":11.4},"home":{"n":7,"gf":1.14,"ga":1.29,"over25":0.429,"xgF":1.47,"xgA":1.84,"sotF":4.43,"sotA":4.43,"xgPerShotF":0.1051,"xgPerShotA":0.1373,"kpF":9.43,"kpA":10.57,"htGoalRate":0.857,"clrTot":45.6,"possF":48.7,"passAcc":83.3,"longBallPct":11.8},"away":{"n":8,"gf":1.38,"ga":1,"over25":0.5,"xgF":1.68,"xgA":1.15,"sotF":4.88,"sotA":3.25,"xgPerShotF":0.1260,"xgPerShotA":0.1008,"kpF":10.25,"kpA":8.75,"htGoalRate":0.375,"clrTot":46.8,"possF":46.4,"passAcc":84.5,"longBallPct":11.1},"l5":{"n":5,"gf":0.94,"ga":0.83,"over25":0.400,"xgF":1.62,"xgA":1.73,"sotF":5.67,"sotA":4.01,"xgPerShotF":0.0986,"xgPerShotA":0.1158,"kpF":11.61,"kpA":11.97,"htGoalRate":0.660,"clrTot":56.5,"possF":44.7,"passAcc":79.6,"longBallPct":13.6},"last5Games":[{"date":"2026-11-07","opp":"Parma","venue":"Trasf","gf":2,"ga":1,"over25":1,"htGoals":0,"xgF":3.52,"xgA":1.44,"sotF":10,"sotA":2,"kpF":25,"clrTot":66},{"date":"2026-11-22","opp":"Udinese","venue":"Casa","gf":1,"ga":1,"over25":0,"htGoals":1,"xgF":1.79,"xgA":1.92,"sotF":4,"sotA":3,"kpF":13,"clrTot":50},{"date":"2026-11-27","opp":"Venezia","venue":"Trasf","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":0.97,"xgA":1.25,"sotF":6,"sotA":5,"kpF":5,"clrTot":66},{"date":"2026-12-04","opp":"Roma","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":0.9,"xgA":2.65,"sotF":7,"sotA":4,"kpF":10,"clrTot":67},{"date":"2026-12-12","opp":"Como","venue":"Trasf","gf":1,"ga":2,"over25":1,"htGoals":1,"xgF":1.61,"xgA":1.32,"sotF":3,"sotA":5,"kpF":10,"clrTot":39}]},{"team":"Cagliari","played":15,"adjXGF":1.054,"adjXGA":1.597,"sosIndex":1.019,"seas":{"n":15,"gf":0.73,"ga":1.4,"over25":0.333,"xgF":1.05,"xgA":1.72,"sotF":3.67,"sotA":5.67,"xgPerShotF":0.0988,"xgPerShotA":0.0958,"kpF":8.4,"kpA":13.73,"htGoalRate":0.733,"clrTot":45.1,"possF":42.1,"passAcc":83.2,"longBallPct":11.0},"home":{"n":7,"gf":0.43,"ga":0.71,"over25":0,"xgF":0.79,"xgA":1.66,"sotF":3.29,"sotA":5.57,"xgPerShotF":0.0683,"xgPerShotA":0.0917,"kpF":8.43,"kpA":13.71,"htGoalRate":0.714,"clrTot":48,"possF":43.7,"passAcc":83.4,"longBallPct":11.0},"away":{"n":8,"gf":1,"ga":2,"over25":0.625,"xgF":1.28,"xgA":1.78,"sotF":4,"sotA":5.75,"xgPerShotF":0.1301,"xgPerShotA":0.0994,"kpF":8.38,"kpA":13.75,"htGoalRate":0.75,"clrTot":42.5,"possF":40.8,"passAcc":83.1,"longBallPct":10.9},"l5":{"n":5,"gf":0.37,"ga":1.23,"over25":0.230,"xgF":0.72,"xgA":1.53,"sotF":3.06,"sotA":5.87,"xgPerShotF":0.0662,"xgPerShotA":0.0869,"kpF":7.99,"kpA":13.54,"htGoalRate":0.74,"clrTot":48.4,"possF":45.9,"passAcc":83.9,"longBallPct":10.0},"last5Games":[{"date":"2026-11-07","opp":"Frosinone","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":0.98,"xgA":2.1,"sotF":4,"sotA":9,"kpF":13,"clrTot":55},{"date":"2026-11-21","opp":"Como","venue":"Trasf","gf":0,"ga":2,"over25":0,"htGoals":1,"xgF":0.66,"xgA":0.81,"sotF":1,"sotA":6,"kpF":5,"clrTot":37},{"date":"2026-11-30","opp":"Milan","venue":"Casa","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":0.55,"xgA":1.18,"sotF":3,"sotA":4,"kpF":9,"clrTot":40},{"date":"2026-12-07","opp":"Fiorentina","venue":"Trasf","gf":1,"ga":3,"over25":1,"htGoals":3,"xgF":0.27,"xgA":3.26,"sotF":3,"sotA":11,"kpF":4,"clrTot":56},{"date":"2026-12-12","opp":"Venezia","venue":"Casa","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":1.15,"xgA":0.44,"sotF":4,"sotA":1,"kpF":10,"clrTot":52}]},{"team":"Como","played":15,"adjXGF":1.513,"adjXGA":1.286,"sosIndex":1.002,"seas":{"n":15,"gf":1.67,"ga":0.87,"over25":0.467,"xgF":1.55,"xgA":1.26,"sotF":5.73,"sotA":3,"xgPerShotF":0.0875,"xgPerShotA":0.1067,"kpF":12.67,"kpA":9.27,"htGoalRate":0.867,"clrTot":42.1,"possF":63.4,"passAcc":90.0,"longBallPct":5.9},"home":{"n":7,"gf":1.71,"ga":0.29,"over25":0.429,"xgF":1.68,"xgA":0.84,"sotF":5.71,"sotA":1.71,"xgPerShotF":0.0949,"xgPerShotA":0.0993,"kpF":12.57,"kpA":7,"htGoalRate":0.714,"clrTot":40.1,"possF":65.4,"passAcc":90.5,"longBallPct":5.4},"away":{"n":8,"gf":1.62,"ga":1.38,"over25":0.5,"xgF":1.43,"xgA":1.63,"sotF":5.75,"sotA":4.12,"xgPerShotF":0.0810,"xgPerShotA":0.1104,"kpF":12.75,"kpA":11.25,"htGoalRate":1,"clrTot":43.9,"possF":61.7,"passAcc":89.6,"longBallPct":6.4},"l5":{"n":5,"gf":1.46,"ga":1,"over25":0.460,"xgF":0.99,"xgA":1.29,"sotF":4.75,"sotA":2.63,"xgPerShotF":0.0756,"xgPerShotA":0.1310,"kpF":9.02,"kpA":7.83,"htGoalRate":1,"clrTot":43.1,"possF":66.8,"passAcc":89.4,"longBallPct":5.5},"last5Games":[{"date":"2026-11-08","opp":"Inter","venue":"Trasf","gf":0,"ga":2,"over25":0,"htGoals":2,"xgF":0.21,"xgA":1.81,"sotF":1,"sotA":4,"kpF":5,"clrTot":43},{"date":"2026-11-21","opp":"Cagliari","venue":"Casa","gf":2,"ga":0,"over25":0,"htGoals":1,"xgF":0.81,"xgA":0.66,"sotF":6,"sotA":1,"kpF":8,"clrTot":37},{"date":"2026-11-29","opp":"Juventus","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":1,"xgF":1.35,"xgA":0.77,"sotF":8,"sotA":1,"kpF":10,"clrTot":46},{"date":"2026-12-05","opp":"Monza","venue":"Trasf","gf":0,"ga":2,"over25":0,"htGoals":1,"xgF":0.92,"xgA":1.52,"sotF":3,"sotA":4,"kpF":8,"clrTot":50},{"date":"2026-12-12","opp":"Bologna","venue":"Casa","gf":2,"ga":1,"over25":1,"htGoals":1,"xgF":1.32,"xgA":1.61,"sotF":5,"sotA":3,"kpF":12,"clrTot":39}]},{"team":"Fiorentina","played":15,"adjXGF":1.671,"adjXGA":1.299,"sosIndex":1.007,"seas":{"n":15,"gf":1.33,"ga":2.07,"over25":0.8,"xgF":1.69,"xgA":1.36,"sotF":5.4,"sotA":5.07,"xgPerShotF":0.1031,"xgPerShotA":0.1072,"kpF":12.87,"kpA":10.8,"htGoalRate":0.867,"clrTot":46.7,"possF":47.9,"passAcc":84.7,"longBallPct":9.0},"home":{"n":7,"gf":1.43,"ga":2,"over25":0.857,"xgF":1.97,"xgA":1.22,"sotF":6,"sotA":5.29,"xgPerShotF":0.1001,"xgPerShotA":0.1166,"kpF":15.57,"kpA":9.43,"htGoalRate":0.857,"clrTot":47.6,"possF":48.0,"passAcc":85.6,"longBallPct":9.3},"away":{"n":8,"gf":1.25,"ga":2.12,"over25":0.75,"xgF":1.44,"xgA":1.48,"sotF":4.88,"sotA":4.88,"xgPerShotF":0.1069,"xgPerShotA":0.1013,"kpF":10.5,"kpA":12,"htGoalRate":0.875,"clrTot":45.9,"possF":47.8,"passAcc":83.8,"longBallPct":8.7},"l5":{"n":5,"gf":0.97,"ga":1.48,"over25":0.540,"xgF":1.99,"xgA":1.00,"sotF":6.11,"sotA":3.7,"xgPerShotF":0.1043,"xgPerShotA":0.0832,"kpF":14.81,"kpA":9.75,"htGoalRate":1,"clrTot":51.6,"possF":53.3,"passAcc":86.6,"longBallPct":7.2},"last5Games":[{"date":"2026-11-08","opp":"Juventus","venue":"Casa","gf":2,"ga":2,"over25":1,"htGoals":2,"xgF":2.1,"xgA":2.44,"sotF":6,"sotA":6,"kpF":17,"clrTot":42},{"date":"2026-11-23","opp":"Monza","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":1,"xgF":1.78,"xgA":1.66,"sotF":8,"sotA":5,"kpF":13,"clrTot":64},{"date":"2026-11-29","opp":"Udinese","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":0.47,"xgA":0.77,"sotF":3,"sotA":4,"kpF":5,"clrTot":41},{"date":"2026-12-07","opp":"Cagliari","venue":"Casa","gf":3,"ga":1,"over25":1,"htGoals":3,"xgF":3.26,"xgA":0.27,"sotF":11,"sotA":3,"kpF":22,"clrTot":56},{"date":"2026-12-13","opp":"Parma","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":2.1,"xgA":0.63,"sotF":3,"sotA":2,"kpF":16,"clrTot":53}]},{"team":"Frosinone","played":15,"adjXGF":1.764,"adjXGA":1.974,"sosIndex":0.981,"seas":{"n":15,"gf":2.33,"ga":1.73,"over25":0.667,"xgF":1.8,"xgA":1.95,"sotF":7.2,"sotA":6,"xgPerShotF":0.0912,"xgPerShotA":0.1063,"kpF":15.47,"kpA":13.93,"htGoalRate":0.867,"clrTot":55.3,"possF":46.6,"passAcc":74.2,"longBallPct":15.5},"home":{"n":8,"gf":2.88,"ga":1.25,"over25":0.625,"xgF":1.97,"xgA":1.68,"sotF":7.75,"sotA":5.88,"xgPerShotF":0.1025,"xgPerShotA":0.0916,"kpF":15,"kpA":14,"htGoalRate":0.75,"clrTot":54.2,"possF":42.9,"passAcc":70.0,"longBallPct":19.0},"away":{"n":7,"gf":1.71,"ga":2.29,"over25":0.714,"xgF":1.60,"xgA":2.25,"sotF":6.57,"sotA":6.14,"xgPerShotF":0.0790,"xgPerShotA":0.1233,"kpF":16,"kpA":13.86,"htGoalRate":1,"clrTot":56.4,"possF":50.9,"passAcc":78.0,"longBallPct":12.3},"l5":{"n":5,"gf":2.47,"ga":2.43,"over25":0.86,"xgF":1.96,"xgA":1.62,"sotF":8.7,"sotA":6.55,"xgPerShotF":0.0967,"xgPerShotA":0.0871,"kpF":15.98,"kpA":14.08,"htGoalRate":0.800,"clrTot":57.0,"possF":46.9,"passAcc":74.8,"longBallPct":13.7},"last5Games":[{"date":"2026-11-07","opp":"Cagliari","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":2.1,"xgA":0.98,"sotF":9,"sotA":4,"kpF":25,"clrTot":55},{"date":"2026-11-22","opp":"Milan","venue":"Trasf","gf":1,"ga":5,"over25":1,"htGoals":3,"xgF":1.09,"xgA":2.85,"sotF":3,"sotA":8,"kpF":9,"clrTot":48},{"date":"2026-11-28","opp":"Parma","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":0,"xgF":1.99,"xgA":0.6,"sotF":10,"sotA":4,"kpF":18,"clrTot":70},{"date":"2026-12-05","opp":"Inter","venue":"Casa","gf":4,"ga":4,"over25":1,"htGoals":5,"xgF":2.41,"xgA":2.51,"sotF":9,"sotA":11,"kpF":15,"clrTot":58},{"date":"2026-12-11","opp":"Udinese","venue":"Trasf","gf":3,"ga":2,"over25":1,"htGoals":3,"xgF":2.05,"xgA":1.17,"sotF":11,"sotA":5,"kpF":15,"clrTot":53}]},{"team":"Genoa","played":15,"adjXGF":1.035,"adjXGA":1.418,"sosIndex":1.014,"seas":{"n":15,"gf":1,"ga":1.67,"over25":0.533,"xgF":1.02,"xgA":1.47,"sotF":3.2,"sotA":4.8,"xgPerShotF":0.0870,"xgPerShotA":0.0913,"kpF":8.27,"kpA":12.6,"htGoalRate":0.867,"clrTot":50.9,"possF":42.9,"passAcc":80.6,"longBallPct":13.5},"home":{"n":8,"gf":1.25,"ga":1.5,"over25":0.5,"xgF":1.02,"xgA":1.32,"sotF":3.38,"sotA":4.62,"xgPerShotF":0.0822,"xgPerShotA":0.0822,"kpF":9,"kpA":13,"htGoalRate":0.875,"clrTot":55.8,"possF":42.0,"passAcc":80.2,"longBallPct":14.1},"away":{"n":7,"gf":0.71,"ga":1.86,"over25":0.571,"xgF":1.01,"xgA":1.64,"sotF":3,"sotA":5,"xgPerShotF":0.0933,"xgPerShotA":0.1018,"kpF":7.43,"kpA":12.14,"htGoalRate":0.857,"clrTot":45.3,"possF":44.0,"passAcc":81.0,"longBallPct":13.0},"l5":{"n":5,"gf":0.94,"ga":2.32,"over25":0.830,"xgF":1.15,"xgA":1.92,"sotF":3.62,"sotA":5.27,"xgPerShotF":0.0933,"xgPerShotA":0.1147,"kpF":8.31,"kpA":12.24,"htGoalRate":1,"clrTot":46.8,"possF":42.4,"passAcc":81.9,"longBallPct":12.9},"last5Games":[{"date":"2026-11-08","opp":"Milan","venue":"Casa","gf":1,"ga":2,"over25":1,"htGoals":2,"xgF":1.15,"xgA":0.63,"sotF":5,"sotA":2,"kpF":11,"clrTot":46},{"date":"2026-11-22","opp":"Sassuolo","venue":"Trasf","gf":2,"ga":0,"over25":0,"htGoals":2,"xgF":2.11,"xgA":1.66,"sotF":5,"sotA":7,"kpF":6,"clrTot":56},{"date":"2026-11-28","opp":"Inter","venue":"Trasf","gf":0,"ga":4,"over25":1,"htGoals":3,"xgF":0.9,"xgA":2.35,"sotF":3,"sotA":4,"kpF":8,"clrTot":35},{"date":"2026-12-06","opp":"Torino","venue":"Casa","gf":2,"ga":2,"over25":1,"htGoals":2,"xgF":0.84,"xgA":1.43,"sotF":3,"sotA":4,"kpF":9,"clrTot":64},{"date":"2026-12-14","opp":"Atalanta","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":1,"xgF":0.99,"xgA":2.89,"sotF":3,"sotA":8,"kpF":8,"clrTot":35}]},{"team":"Inter","played":15,"adjXGF":2.64,"adjXGA":1.195,"sosIndex":1.002,"seas":{"n":15,"gf":2.87,"ga":1.6,"over25":0.8,"xgF":2.66,"xgA":1.21,"sotF":6.93,"sotA":4.2,"xgPerShotF":0.1249,"xgPerShotA":0.1101,"kpF":16.27,"kpA":8.13,"htGoalRate":0.8,"clrTot":45.3,"possF":62.3,"passAcc":89.5,"longBallPct":7.0},"home":{"n":8,"gf":3.25,"ga":1.25,"over25":0.875,"xgF":2.57,"xgA":0.94,"sotF":7.12,"sotA":3.5,"xgPerShotF":0.1181,"xgPerShotA":0.1026,"kpF":16,"kpA":7,"htGoalRate":0.75,"clrTot":44.6,"possF":62.9,"passAcc":89.9,"longBallPct":6.5},"away":{"n":7,"gf":2.43,"ga":2,"over25":0.714,"xgF":2.76,"xgA":1.53,"sotF":6.71,"sotA":5,"xgPerShotF":0.1330,"xgPerShotA":0.1161,"kpF":16.57,"kpA":9.43,"htGoalRate":0.857,"clrTot":46.1,"possF":61.7,"passAcc":89.1,"longBallPct":7.5},"l5":{"n":5,"gf":3.46,"ga":2.38,"over25":0.86,"xgF":2.60,"xgA":1.55,"sotF":6.73,"sotA":5.81,"xgPerShotF":0.1248,"xgPerShotA":0.1197,"kpF":15.87,"kpA":10.31,"htGoalRate":1,"clrTot":53.6,"possF":63.7,"passAcc":88.0,"longBallPct":7.3},"last5Games":[{"date":"2026-11-08","opp":"Como","venue":"Casa","gf":2,"ga":0,"over25":0,"htGoals":2,"xgF":1.81,"xgA":0.21,"sotF":4,"sotA":1,"kpF":11,"clrTot":43},{"date":"2026-11-22","opp":"Atalanta","venue":"Trasf","gf":4,"ga":4,"over25":1,"htGoals":3,"xgF":3.33,"xgA":2.92,"sotF":6,"sotA":10,"kpF":11,"clrTot":50},{"date":"2026-11-28","opp":"Genoa","venue":"Casa","gf":4,"ga":0,"over25":1,"htGoals":3,"xgF":2.35,"xgA":0.9,"sotF":4,"sotA":3,"kpF":9,"clrTot":35},{"date":"2026-12-05","opp":"Frosinone","venue":"Trasf","gf":4,"ga":4,"over25":1,"htGoals":5,"xgF":2.51,"xgA":2.41,"sotF":11,"sotA":9,"kpF":26,"clrTot":58},{"date":"2026-12-13","opp":"Torino","venue":"Casa","gf":3,"ga":3,"over25":1,"htGoals":3,"xgF":2.81,"xgA":1.11,"sotF":7,"sotA":5,"kpF":18,"clrTot":72}]},{"team":"Juventus","played":15,"adjXGF":1.377,"adjXGA":0.774,"sosIndex":0.996,"seas":{"n":15,"gf":1.6,"ga":1.13,"over25":0.467,"xgF":1.43,"xgA":0.73,"sotF":5,"sotA":2.87,"xgPerShotF":0.0945,"xgPerShotA":0.0717,"kpF":11.67,"kpA":7.4,"htGoalRate":0.667,"clrTot":46.3,"possF":55.2,"passAcc":86.1,"longBallPct":7.8},"home":{"n":8,"gf":2,"ga":0.75,"over25":0.5,"xgF":1.34,"xgA":0.45,"sotF":4.88,"sotA":1.62,"xgPerShotF":0.0915,"xgPerShotA":0.0635,"kpF":11,"kpA":5.5,"htGoalRate":0.5,"clrTot":45.1,"possF":53.7,"passAcc":85.9,"longBallPct":8.1},"away":{"n":7,"gf":1.14,"ga":1.57,"over25":0.429,"xgF":1.54,"xgA":1.04,"sotF":5.14,"sotA":4.29,"xgPerShotF":0.0978,"xgPerShotA":0.0766,"kpF":12.43,"kpA":9.57,"htGoalRate":0.857,"clrTot":47.6,"possF":57.0,"passAcc":86.4,"longBallPct":7.4},"l5":{"n":5,"gf":2.14,"ga":1.4,"over25":1,"xgF":1.48,"xgA":0.88,"sotF":4.56,"sotA":3.13,"xgPerShotF":0.1155,"xgPerShotA":0.0796,"kpF":9.82,"kpA":7.41,"htGoalRate":0.830,"clrTot":42.4,"possF":49.3,"passAcc":84.3,"longBallPct":10.4},"last5Games":[{"date":"2026-11-08","opp":"Fiorentina","venue":"Trasf","gf":2,"ga":2,"over25":1,"htGoals":2,"xgF":2.44,"xgA":2.1,"sotF":6,"sotA":6,"kpF":15,"clrTot":42},{"date":"2026-11-22","opp":"Venezia","venue":"Casa","gf":4,"ga":0,"over25":1,"htGoals":0,"xgF":1.84,"xgA":0.88,"sotF":8,"sotA":1,"kpF":8,"clrTot":28},{"date":"2026-11-29","opp":"Como","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":1,"xgF":0.77,"xgA":1.35,"sotF":1,"sotA":8,"kpF":5,"clrTot":46},{"date":"2026-12-06","opp":"Udinese","venue":"Casa","gf":4,"ga":0,"over25":1,"htGoals":1,"xgF":1.24,"xgA":0.56,"sotF":6,"sotA":0,"kpF":12,"clrTot":44},{"date":"2026-12-14","opp":"Monza","venue":"Casa","gf":1,"ga":2,"over25":1,"htGoals":1,"xgF":1.49,"xgA":0.16,"sotF":3,"sotA":2,"kpF":10,"clrTot":48}]},{"team":"Lazio","played":15,"adjXGF":1.559,"adjXGA":1.325,"sosIndex":0.983,"seas":{"n":15,"gf":2.27,"ga":0.87,"over25":0.733,"xgF":1.61,"xgA":1.28,"sotF":4.6,"sotA":4.4,"xgPerShotF":0.1181,"xgPerShotA":0.1042,"kpF":10.6,"kpA":9.6,"htGoalRate":0.733,"clrTot":45.7,"possF":54.4,"passAcc":85.5,"longBallPct":8.7},"home":{"n":8,"gf":2.12,"ga":1,"over25":0.875,"xgF":1.57,"xgA":1.24,"sotF":4.62,"sotA":4.12,"xgPerShotF":0.1218,"xgPerShotA":0.1,"kpF":10.25,"kpA":10.12,"htGoalRate":0.875,"clrTot":45.5,"possF":56.6,"passAcc":84.4,"longBallPct":9.5},"away":{"n":7,"gf":2.43,"ga":0.71,"over25":0.571,"xgF":1.65,"xgA":1.34,"sotF":4.57,"sotA":4.71,"xgPerShotF":0.1143,"xgPerShotA":0.1090,"kpF":11,"kpA":9,"htGoalRate":0.571,"clrTot":46,"possF":51.9,"passAcc":86.7,"longBallPct":7.8},"l5":{"n":5,"gf":2.03,"ga":1.06,"over25":0.86,"xgF":1.61,"xgA":1.59,"sotF":4.33,"sotA":4.94,"xgPerShotF":0.1257,"xgPerShotA":0.1126,"kpF":9.96,"kpA":11.35,"htGoalRate":1,"clrTot":54.1,"possF":54.7,"passAcc":81.3,"longBallPct":11.6},"last5Games":[{"date":"2026-11-08","opp":"Napoli","venue":"Trasf","gf":1,"ga":1,"over25":0,"htGoals":1,"xgF":0.86,"xgA":2.32,"sotF":6,"sotA":6,"kpF":10,"clrTot":66},{"date":"2026-11-21","opp":"Lecce","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":1,"xgF":1.14,"xgA":0.78,"sotF":6,"sotA":2,"kpF":8,"clrTot":42},{"date":"2026-11-28","opp":"Torino","venue":"Trasf","gf":2,"ga":1,"over25":1,"htGoals":2,"xgF":2.43,"xgA":1.1,"sotF":4,"sotA":7,"kpF":17,"clrTot":60},{"date":"2026-12-06","opp":"Atalanta","venue":"Casa","gf":2,"ga":2,"over25":1,"htGoals":3,"xgF":1.1,"xgA":1.98,"sotF":5,"sotA":8,"kpF":12,"clrTot":53},{"date":"2026-12-13","opp":"Roma","venue":"Casa","gf":2,"ga":1,"over25":1,"htGoals":2,"xgF":2.14,"xgA":1.75,"sotF":2,"sotA":2,"kpF":4,"clrTot":52}]},{"team":"Lecce","played":15,"adjXGF":1.199,"adjXGA":1.793,"sosIndex":0.994,"seas":{"n":15,"gf":0.93,"ga":1.87,"over25":0.6,"xgF":1.23,"xgA":1.83,"sotF":4.47,"sotA":5.2,"xgPerShotF":0.1007,"xgPerShotA":0.1275,"kpF":8.67,"kpA":10.93,"htGoalRate":0.867,"clrTot":53.5,"possF":40.4,"passAcc":76.1,"longBallPct":14.3},"home":{"n":7,"gf":0.86,"ga":2.14,"over25":0.714,"xgF":1.12,"xgA":1.88,"sotF":4.71,"sotA":5,"xgPerShotF":0.0767,"xgPerShotA":0.1584,"kpF":10,"kpA":9.57,"htGoalRate":1,"clrTot":50.6,"possF":44.2,"passAcc":77.6,"longBallPct":13.3},"away":{"n":8,"gf":1,"ga":1.62,"over25":0.5,"xgF":1.33,"xgA":1.78,"sotF":4.25,"sotA":5.38,"xgPerShotF":0.1310,"xgPerShotA":0.1081,"kpF":7.5,"kpA":12.12,"htGoalRate":0.75,"clrTot":56,"possF":37.2,"passAcc":74.6,"longBallPct":15.4},"l5":{"n":5,"gf":0.57,"ga":1.31,"over25":0.37,"xgF":1.01,"xgA":1.70,"sotF":3.55,"sotA":3.54,"xgPerShotF":0.0867,"xgPerShotA":0.1312,"kpF":9.13,"kpA":9.94,"htGoalRate":0.86,"clrTot":58.3,"possF":37.9,"passAcc":75.3,"longBallPct":14.4},"last5Games":[{"date":"2026-11-07","opp":"Torino","venue":"Trasf","gf":1,"ga":1,"over25":0,"htGoals":0,"xgF":0.25,"xgA":0.86,"sotF":1,"sotA":2,"kpF":5,"clrTot":69},{"date":"2026-11-21","opp":"Lazio","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":1,"xgF":0.78,"xgA":1.14,"sotF":2,"sotA":6,"kpF":8,"clrTot":42},{"date":"2026-11-30","opp":"Atalanta","venue":"Casa","gf":1,"ga":2,"over25":1,"htGoals":3,"xgF":1.62,"xgA":1.81,"sotF":8,"sotA":4,"kpF":14,"clrTot":57},{"date":"2026-12-05","opp":"Napoli","venue":"Trasf","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":1.34,"xgA":3.05,"sotF":3,"sotA":4,"kpF":5,"clrTot":72},{"date":"2026-12-12","opp":"Sassuolo","venue":"Casa","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":0.79,"xgA":1.23,"sotF":3,"sotA":2,"kpF":12,"clrTot":52}]},{"team":"Milan","played":15,"adjXGF":1.503,"adjXGA":1.226,"sosIndex":0.997,"seas":{"n":15,"gf":2.07,"ga":1,"over25":0.533,"xgF":1.64,"xgA":1.20,"sotF":4.8,"sotA":4.13,"xgPerShotF":0.1333,"xgPerShotA":0.1063,"kpF":9.27,"kpA":8.33,"htGoalRate":0.6,"clrTot":43.6,"possF":57.5,"passAcc":87.9,"longBallPct":8.9},"home":{"n":7,"gf":2.71,"ga":1.14,"over25":0.714,"xgF":1.96,"xgA":1.17,"sotF":4.86,"sotA":3.57,"xgPerShotF":0.1657,"xgPerShotA":0.1111,"kpF":8.71,"kpA":8.43,"htGoalRate":0.714,"clrTot":43.9,"possF":58.6,"passAcc":88.6,"longBallPct":8.5},"away":{"n":8,"gf":1.5,"ga":0.88,"over25":0.375,"xgF":1.35,"xgA":1.22,"sotF":4.75,"sotA":4.62,"xgPerShotF":0.1067,"xgPerShotA":0.1025,"kpF":9.75,"kpA":8.25,"htGoalRate":0.5,"clrTot":43.4,"possF":56.6,"passAcc":87.4,"longBallPct":9.2},"l5":{"n":5,"gf":1.82,"ga":0.57,"over25":0.310,"xgF":1.33,"xgA":0.96,"sotF":5.18,"sotA":3.89,"xgPerShotF":0.0993,"xgPerShotA":0.0812,"kpF":9.42,"kpA":8.13,"htGoalRate":0.51,"clrTot":48.0,"possF":54.6,"passAcc":86.4,"longBallPct":10.1},"last5Games":[{"date":"2026-11-08","opp":"Genoa","venue":"Trasf","gf":2,"ga":1,"over25":1,"htGoals":2,"xgF":0.63,"xgA":1.15,"sotF":2,"sotA":5,"kpF":5,"clrTot":46},{"date":"2026-11-22","opp":"Frosinone","venue":"Casa","gf":5,"ga":1,"over25":1,"htGoals":3,"xgF":2.85,"xgA":1.09,"sotF":8,"sotA":3,"kpF":8,"clrTot":48},{"date":"2026-11-30","opp":"Cagliari","venue":"Trasf","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":1.18,"xgA":0.55,"sotF":4,"sotA":3,"kpF":9,"clrTot":40},{"date":"2026-12-06","opp":"Parma","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":0,"xgF":1.5,"xgA":0.61,"sotF":4,"sotA":0,"kpF":14,"clrTot":62},{"date":"2026-12-13","opp":"Napoli","venue":"Trasf","gf":1,"ga":1,"over25":0,"htGoals":0,"xgF":0.69,"xgA":1.4,"sotF":7,"sotA":8,"kpF":9,"clrTot":43}]},{"team":"Monza","played":15,"adjXGF":1.415,"adjXGA":1.565,"sosIndex":1,"seas":{"n":15,"gf":1.6,"ga":2,"over25":0.8,"xgF":1.43,"xgA":1.56,"sotF":5,"sotA":5.6,"xgPerShotF":0.1121,"xgPerShotA":0.1108,"kpF":9.73,"kpA":10.6,"htGoalRate":0.867,"clrTot":43.5,"possF":43.1,"passAcc":80.1,"longBallPct":13.6},"home":{"n":7,"gf":2,"ga":1.29,"over25":0.714,"xgF":1.55,"xgA":1.53,"sotF":5.43,"sotA":6.14,"xgPerShotF":0.1062,"xgPerShotA":0.0989,"kpF":11.43,"kpA":11.43,"htGoalRate":0.714,"clrTot":47.6,"possF":41.7,"passAcc":81.5,"longBallPct":12.9},"away":{"n":8,"gf":1.25,"ga":2.62,"over25":0.875,"xgF":1.32,"xgA":1.59,"sotF":4.62,"sotA":5.12,"xgPerShotF":0.1190,"xgPerShotA":0.1233,"kpF":8.25,"kpA":9.88,"htGoalRate":1,"clrTot":40,"possF":44.2,"passAcc":78.9,"longBallPct":14.2},"l5":{"n":5,"gf":1.49,"ga":1.2,"over25":0.63,"xgF":1.04,"xgA":1.75,"sotF":3.87,"sotA":5.41,"xgPerShotF":0.0857,"xgPerShotA":0.1156,"kpF":9.19,"kpA":11.71,"htGoalRate":0.86,"clrTot":45.3,"possF":41.7,"passAcc":78.3,"longBallPct":14.3},"last5Games":[{"date":"2026-11-08","opp":"Atalanta","venue":"Casa","gf":0,"ga":1,"over25":0,"htGoals":0,"xgF":1.35,"xgA":1.36,"sotF":7,"sotA":7,"kpF":16,"clrTot":43},{"date":"2026-11-23","opp":"Fiorentina","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":1,"xgF":1.66,"xgA":1.78,"sotF":5,"sotA":8,"kpF":11,"clrTot":64},{"date":"2026-11-29","opp":"Roma","venue":"Trasf","gf":0,"ga":4,"over25":1,"htGoals":3,"xgF":0.88,"xgA":3.27,"sotF":3,"sotA":8,"kpF":11,"clrTot":22},{"date":"2026-12-05","opp":"Como","venue":"Casa","gf":2,"ga":0,"over25":0,"htGoals":1,"xgF":1.52,"xgA":0.92,"sotF":4,"sotA":3,"kpF":8,"clrTot":50},{"date":"2026-12-14","opp":"Juventus","venue":"Trasf","gf":2,"ga":1,"over25":1,"htGoals":1,"xgF":0.16,"xgA":1.49,"sotF":2,"sotA":3,"kpF":4,"clrTot":48}]},{"team":"Napoli","played":15,"adjXGF":1.86,"adjXGA":1.052,"sosIndex":1,"seas":{"n":15,"gf":1.33,"ga":1.07,"over25":0.333,"xgF":1.83,"xgA":1.14,"sotF":6.13,"sotA":3.93,"xgPerShotF":0.1091,"xgPerShotA":0.0784,"kpF":12.47,"kpA":11.4,"htGoalRate":0.467,"clrTot":50.1,"possF":54.0,"passAcc":86.9,"longBallPct":9.2},"home":{"n":8,"gf":1.38,"ga":1,"over25":0.375,"xgF":2.08,"xgA":0.96,"sotF":6.25,"sotA":3.88,"xgPerShotF":0.1230,"xgPerShotA":0.0684,"kpF":13.12,"kpA":11.38,"htGoalRate":0.625,"clrTot":51.4,"possF":51.6,"passAcc":85.6,"longBallPct":9.7},"away":{"n":7,"gf":1.29,"ga":1.14,"over25":0.286,"xgF":1.54,"xgA":1.36,"sotF":6,"sotA":4,"xgPerShotF":0.0929,"xgPerShotA":0.0889,"kpF":11.71,"kpA":11.43,"htGoalRate":0.286,"clrTot":48.7,"possF":56.7,"passAcc":88.2,"longBallPct":8.7},"l5":{"n":5,"gf":0.57,"ga":0.63,"over25":0,"xgF":1.99,"xgA":0.88,"sotF":7.14,"sotA":3.89,"xgPerShotF":0.1050,"xgPerShotA":0.0813,"kpF":14.16,"kpA":8.62,"htGoalRate":0.37,"clrTot":54.8,"possF":57.3,"passAcc":88.3,"longBallPct":7.6},"last5Games":[{"date":"2026-11-08","opp":"Lazio","venue":"Casa","gf":1,"ga":1,"over25":0,"htGoals":1,"xgF":2.32,"xgA":0.86,"sotF":6,"sotA":6,"kpF":13,"clrTot":66},{"date":"2026-11-21","opp":"Torino","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":0,"xgF":1.74,"xgA":0.53,"sotF":10,"sotA":2,"kpF":18,"clrTot":60},{"date":"2026-11-29","opp":"Sassuolo","venue":"Trasf","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":1.51,"xgA":0.93,"sotF":8,"sotA":1,"kpF":14,"clrTot":38},{"date":"2026-12-05","opp":"Lecce","venue":"Casa","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":3.05,"xgA":1.34,"sotF":4,"sotA":3,"kpF":18,"clrTot":72},{"date":"2026-12-13","opp":"Milan","venue":"Casa","gf":1,"ga":1,"over25":0,"htGoals":0,"xgF":1.4,"xgA":0.69,"sotF":8,"sotA":7,"kpF":9,"clrTot":43}]},{"team":"Parma","played":15,"adjXGF":0.9,"adjXGA":1.915,"sosIndex":0.999,"seas":{"n":15,"gf":0.73,"ga":1.73,"over25":0.6,"xgF":0.86,"xgA":2.01,"sotF":3.13,"sotA":5.93,"xgPerShotF":0.0821,"xgPerShotA":0.1020,"kpF":8.73,"kpA":15.13,"htGoalRate":0.533,"clrTot":51.1,"possF":39.8,"passAcc":79.0,"longBallPct":14.7},"home":{"n":8,"gf":0.75,"ga":1.62,"over25":0.5,"xgF":1.09,"xgA":1.84,"sotF":3.38,"sotA":5.62,"xgPerShotF":0.0878,"xgPerShotA":0.1022,"kpF":10.38,"kpA":14.25,"htGoalRate":0.625,"clrTot":48.4,"possF":42.0,"passAcc":78.6,"longBallPct":13.9},"away":{"n":7,"gf":0.71,"ga":1.86,"over25":0.714,"xgF":0.61,"xgA":2.20,"sotF":2.86,"sotA":6.29,"xgPerShotF":0.0725,"xgPerShotA":0.1019,"kpF":6.86,"kpA":16.14,"htGoalRate":0.429,"clrTot":54.3,"possF":37.3,"passAcc":79.4,"longBallPct":15.6},"l5":{"n":5,"gf":0.57,"ga":1.96,"over25":0.51,"xgF":0.98,"xgA":2.29,"sotF":2.62,"sotA":6.63,"xgPerShotF":0.0852,"xgPerShotA":0.1039,"kpF":8.91,"kpA":16.86,"htGoalRate":0.43,"clrTot":59.1,"possF":38.5,"passAcc":76.4,"longBallPct":16.7},"last5Games":[{"date":"2026-11-07","opp":"Bologna","venue":"Casa","gf":1,"ga":2,"over25":1,"htGoals":0,"xgF":1.44,"xgA":3.52,"sotF":2,"sotA":10,"kpF":8,"clrTot":66},{"date":"2026-11-21","opp":"Roma","venue":"Casa","gf":1,"ga":5,"over25":1,"htGoals":1,"xgF":2.1,"xgA":3.01,"sotF":6,"sotA":9,"kpF":13,"clrTot":46},{"date":"2026-11-28","opp":"Frosinone","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":0,"xgF":0.6,"xgA":1.99,"sotF":4,"sotA":10,"kpF":9,"clrTot":70},{"date":"2026-12-06","opp":"Milan","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":0,"xgF":0.61,"xgA":1.5,"sotF":0,"sotA":4,"kpF":4,"clrTot":62},{"date":"2026-12-13","opp":"Fiorentina","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":0.63,"xgA":2.1,"sotF":2,"sotA":3,"kpF":11,"clrTot":53}]},{"team":"Roma","played":15,"adjXGF":2.379,"adjXGA":1.429,"sosIndex":0.992,"seas":{"n":15,"gf":2.73,"ga":0.93,"over25":0.733,"xgF":2.47,"xgA":1.33,"sotF":6.33,"sotA":4.33,"xgPerShotF":0.1276,"xgPerShotA":0.1109,"kpF":16.13,"kpA":8.73,"htGoalRate":0.8,"clrTot":42.4,"possF":58.4,"passAcc":85.0,"longBallPct":8.7},"home":{"n":7,"gf":3,"ga":0.71,"over25":0.857,"xgF":2.67,"xgA":1.08,"sotF":7.43,"sotA":3.43,"xgPerShotF":0.1197,"xgPerShotA":0.0949,"kpF":18.43,"kpA":8.29,"htGoalRate":0.714,"clrTot":40.1,"possF":61.0,"passAcc":86.7,"longBallPct":7.7},"away":{"n":8,"gf":2.5,"ga":1.12,"over25":0.625,"xgF":2.29,"xgA":1.55,"sotF":5.38,"sotA":5.12,"xgPerShotF":0.1367,"xgPerShotA":0.1237,"kpF":14.12,"kpA":9.12,"htGoalRate":0.875,"clrTot":44.4,"possF":56.1,"passAcc":83.3,"longBallPct":9.8},"l5":{"n":5,"gf":2.33,"ga":0.92,"over25":0.770,"xgF":2.75,"xgA":1.34,"sotF":5.83,"sotA":3.89,"xgPerShotF":0.1345,"xgPerShotA":0.1184,"kpF":17.76,"kpA":8.31,"htGoalRate":1,"clrTot":46.7,"possF":61.7,"passAcc":83.9,"longBallPct":9.2},"last5Games":[{"date":"2026-11-07","opp":"Sassuolo","venue":"Casa","gf":3,"ga":0,"over25":1,"htGoals":2,"xgF":3.73,"xgA":0.28,"sotF":9,"sotA":1,"kpF":22,"clrTot":40},{"date":"2026-11-21","opp":"Parma","venue":"Trasf","gf":5,"ga":1,"over25":1,"htGoals":1,"xgF":3.01,"xgA":2.1,"sotF":9,"sotA":6,"kpF":14,"clrTot":46},{"date":"2026-11-29","opp":"Monza","venue":"Casa","gf":4,"ga":0,"over25":1,"htGoals":3,"xgF":3.27,"xgA":0.88,"sotF":8,"sotA":3,"kpF":19,"clrTot":22},{"date":"2026-12-04","opp":"Bologna","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":1,"xgF":2.65,"xgA":0.9,"sotF":4,"sotA":7,"kpF":20,"clrTot":67},{"date":"2026-12-13","opp":"Lazio","venue":"Trasf","gf":1,"ga":2,"over25":1,"htGoals":2,"xgF":1.75,"xgA":2.14,"sotF":2,"sotA":2,"kpF":15,"clrTot":52}]},{"team":"Sassuolo","played":15,"adjXGF":1.273,"adjXGA":1.94,"sosIndex":0.991,"seas":{"n":15,"gf":1.2,"ga":2.2,"over25":0.667,"xgF":1.24,"xgA":1.99,"sotF":4.13,"sotA":6.6,"xgPerShotF":0.0952,"xgPerShotA":0.1145,"kpF":10.53,"kpA":12.47,"htGoalRate":0.667,"clrTot":40.1,"possF":47.4,"passAcc":85.8,"longBallPct":9.6},"home":{"n":7,"gf":1.43,"ga":2.29,"over25":0.571,"xgF":1.18,"xgA":1.90,"sotF":4,"sotA":6.43,"xgPerShotF":0.0910,"xgPerShotA":0.1288,"kpF":10.86,"kpA":10.43,"htGoalRate":0.571,"clrTot":36.3,"possF":47.6,"passAcc":86.9,"longBallPct":9.2},"away":{"n":8,"gf":1,"ga":2.12,"over25":0.75,"xgF":1.30,"xgA":2.08,"sotF":4.25,"sotA":6.75,"xgPerShotF":0.0988,"xgPerShotA":0.1052,"kpF":10.25,"kpA":14.25,"htGoalRate":0.75,"clrTot":43.4,"possF":47.2,"passAcc":84.8,"longBallPct":9.9},"l5":{"n":5,"gf":0.49,"ga":1.22,"over25":0.37,"xgF":0.99,"xgA":2.25,"sotF":2.74,"sotA":6.33,"xgPerShotF":0.0794,"xgPerShotA":0.1080,"kpF":10.54,"kpA":14.85,"htGoalRate":0.800,"clrTot":49.3,"possF":46.9,"passAcc":83.3,"longBallPct":11.5},"last5Games":[{"date":"2026-11-07","opp":"Roma","venue":"Trasf","gf":0,"ga":3,"over25":1,"htGoals":2,"xgF":0.28,"xgA":3.73,"sotF":1,"sotA":9,"kpF":4,"clrTot":40},{"date":"2026-11-22","opp":"Genoa","venue":"Casa","gf":0,"ga":2,"over25":0,"htGoals":2,"xgF":1.66,"xgA":2.11,"sotF":7,"sotA":5,"kpF":21,"clrTot":56},{"date":"2026-11-29","opp":"Napoli","venue":"Casa","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":0.93,"xgA":1.51,"sotF":1,"sotA":8,"kpF":11,"clrTot":38},{"date":"2026-12-07","opp":"Venezia","venue":"Trasf","gf":1,"ga":2,"over25":1,"htGoals":1,"xgF":0.7,"xgA":3.73,"sotF":3,"sotA":8,"kpF":7,"clrTot":57},{"date":"2026-12-12","opp":"Lecce","venue":"Trasf","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":1.23,"xgA":0.79,"sotF":2,"sotA":3,"kpF":10,"clrTot":52}]},{"team":"Torino","played":15,"adjXGF":1.119,"adjXGA":1.489,"sosIndex":1.014,"seas":{"n":15,"gf":1.4,"ga":1.67,"over25":0.667,"xgF":1.12,"xgA":1.55,"sotF":3.8,"sotA":4.87,"xgPerShotF":0.1000,"xgPerShotA":0.0944,"kpF":8.33,"kpA":13.07,"htGoalRate":0.667,"clrTot":54,"possF":48.0,"passAcc":81.6,"longBallPct":12.2},"home":{"n":7,"gf":1.29,"ga":1.86,"over25":0.714,"xgF":1.27,"xgA":1.47,"sotF":4.14,"sotA":3.29,"xgPerShotF":0.1155,"xgPerShotA":0.1038,"kpF":8,"kpA":11,"htGoalRate":0.714,"clrTot":50.3,"possF":45.0,"passAcc":81.7,"longBallPct":11.7},"away":{"n":8,"gf":1.5,"ga":1.5,"over25":0.625,"xgF":0.99,"xgA":1.62,"sotF":3.5,"sotA":6.25,"xgPerShotF":0.0869,"xgPerShotA":0.0880,"kpF":8.62,"kpA":14.88,"htGoalRate":0.625,"clrTot":57.2,"possF":50.7,"passAcc":81.5,"longBallPct":12.6},"l5":{"n":5,"gf":1.58,"ga":1.95,"over25":0.69,"xgF":1.05,"xgA":1.74,"sotF":4.24,"sotA":5.15,"xgPerShotF":0.0854,"xgPerShotA":0.0990,"kpF":9.96,"kpA":13.91,"htGoalRate":0.69,"clrTot":65.3,"possF":44.5,"passAcc":78.4,"longBallPct":14.3},"last5Games":[{"date":"2026-11-07","opp":"Lecce","venue":"Casa","gf":1,"ga":1,"over25":0,"htGoals":0,"xgF":0.86,"xgA":0.25,"sotF":2,"sotA":1,"kpF":6,"clrTot":69},{"date":"2026-11-21","opp":"Napoli","venue":"Trasf","gf":0,"ga":1,"over25":0,"htGoals":0,"xgF":0.53,"xgA":1.74,"sotF":2,"sotA":10,"kpF":9,"clrTot":60},{"date":"2026-11-28","opp":"Lazio","venue":"Casa","gf":1,"ga":2,"over25":1,"htGoals":2,"xgF":1.1,"xgA":2.43,"sotF":7,"sotA":4,"kpF":11,"clrTot":60},{"date":"2026-12-06","opp":"Genoa","venue":"Trasf","gf":2,"ga":2,"over25":1,"htGoals":2,"xgF":1.43,"xgA":0.84,"sotF":4,"sotA":3,"kpF":11,"clrTot":64},{"date":"2026-12-13","opp":"Inter","venue":"Trasf","gf":3,"ga":3,"over25":1,"htGoals":3,"xgF":1.11,"xgA":2.81,"sotF":5,"sotA":7,"kpF":11,"clrTot":72}]},{"team":"Udinese","played":15,"adjXGF":1.181,"adjXGA":1.96,"sosIndex":0.999,"seas":{"n":15,"gf":1.07,"ga":2.2,"over25":0.6,"xgF":1.15,"xgA":1.98,"sotF":4.07,"sotA":6.13,"xgPerShotF":0.0827,"xgPerShotA":0.1285,"kpF":10.47,"kpA":11.2,"htGoalRate":0.733,"clrTot":47.5,"possF":50.2,"passAcc":83.0,"longBallPct":12.0},"home":{"n":8,"gf":0.88,"ga":2.12,"over25":0.5,"xgF":1.23,"xgA":2.11,"sotF":4.62,"sotA":6.88,"xgPerShotF":0.0775,"xgPerShotA":0.1404,"kpF":11.75,"kpA":11.12,"htGoalRate":0.75,"clrTot":46.2,"possF":49.8,"passAcc":81.8,"longBallPct":11.9},"away":{"n":7,"gf":1.29,"ga":2.29,"over25":0.714,"xgF":1.05,"xgA":1.83,"sotF":3.43,"sotA":5.29,"xgPerShotF":0.0910,"xgPerShotA":0.1157,"kpF":9,"kpA":11.29,"htGoalRate":0.714,"clrTot":49,"possF":50.6,"passAcc":84.3,"longBallPct":12.0},"l5":{"n":5,"gf":1.03,"ga":2.15,"over25":0.630,"xgF":1.06,"xgA":1.43,"sotF":3.31,"sotA":6.08,"xgPerShotF":0.0856,"xgPerShotA":0.0942,"kpF":8.51,"kpA":11.27,"htGoalRate":0.86,"clrTot":49.7,"possF":50.1,"passAcc":80.3,"longBallPct":14.2},"last5Games":[{"date":"2026-11-06","opp":"Venezia","venue":"Trasf","gf":1,"ga":2,"over25":1,"htGoals":0,"xgF":1.03,"xgA":1.52,"sotF":5,"sotA":4,"kpF":10,"clrTot":65},{"date":"2026-11-22","opp":"Bologna","venue":"Trasf","gf":1,"ga":1,"over25":0,"htGoals":1,"xgF":1.92,"xgA":1.79,"sotF":3,"sotA":4,"kpF":9,"clrTot":50},{"date":"2026-11-29","opp":"Fiorentina","venue":"Casa","gf":1,"ga":0,"over25":0,"htGoals":1,"xgF":0.77,"xgA":0.47,"sotF":4,"sotA":3,"kpF":10,"clrTot":41},{"date":"2026-12-06","opp":"Juventus","venue":"Trasf","gf":0,"ga":4,"over25":1,"htGoals":1,"xgF":0.56,"xgA":1.24,"sotF":0,"sotA":6,"kpF":2,"clrTot":44},{"date":"2026-12-11","opp":"Frosinone","venue":"Casa","gf":2,"ga":3,"over25":1,"htGoals":3,"xgF":1.17,"xgA":2.05,"sotF":5,"sotA":11,"kpF":12,"clrTot":53}]},{"team":"Venezia","played":15,"adjXGF":1.48,"adjXGA":1.702,"sosIndex":0.996,"seas":{"n":15,"gf":0.67,"ga":1.73,"over25":0.4,"xgF":1.51,"xgA":1.74,"sotF":3.93,"sotA":5.8,"xgPerShotF":0.1031,"xgPerShotA":0.1142,"kpF":10.53,"kpA":11.13,"htGoalRate":0.4,"clrTot":50.1,"possF":50.2,"passAcc":85.0,"longBallPct":10.5},"home":{"n":8,"gf":0.88,"ga":1.5,"over25":0.375,"xgF":1.69,"xgA":1.87,"sotF":5.12,"sotA":5.38,"xgPerShotF":0.1071,"xgPerShotA":0.1210,"kpF":10.5,"kpA":11,"htGoalRate":0.25,"clrTot":56.8,"possF":51.1,"passAcc":85.3,"longBallPct":10.0},"away":{"n":7,"gf":0.43,"ga":2,"over25":0.429,"xgF":1.30,"xgA":1.59,"sotF":2.57,"sotA":6.29,"xgPerShotF":0.0977,"xgPerShotA":0.1062,"kpF":10.57,"kpA":11.29,"htGoalRate":0.571,"clrTot":42.4,"possF":49.2,"passAcc":84.7,"longBallPct":11.1},"l5":{"n":5,"gf":0.74,"ga":1.05,"over25":0.540,"xgF":1.58,"xgA":1.11,"sotF":3.83,"sotA":4.99,"xgPerShotF":0.0939,"xgPerShotA":0.0860,"kpF":11.18,"kpA":7.97,"htGoalRate":0.230,"clrTot":53.7,"possF":50.6,"passAcc":85.1,"longBallPct":10.9},"last5Games":[{"date":"2026-11-06","opp":"Udinese","venue":"Casa","gf":2,"ga":1,"over25":1,"htGoals":0,"xgF":1.52,"xgA":1.03,"sotF":4,"sotA":5,"kpF":10,"clrTot":65},{"date":"2026-11-22","opp":"Juventus","venue":"Trasf","gf":0,"ga":4,"over25":1,"htGoals":0,"xgF":0.88,"xgA":1.84,"sotF":1,"sotA":8,"kpF":9,"clrTot":28},{"date":"2026-11-27","opp":"Bologna","venue":"Casa","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":1.25,"xgA":0.97,"sotF":5,"sotA":6,"kpF":8,"clrTot":66},{"date":"2026-12-07","opp":"Sassuolo","venue":"Casa","gf":2,"ga":1,"over25":1,"htGoals":1,"xgF":3.73,"xgA":0.7,"sotF":8,"sotA":3,"kpF":21,"clrTot":57},{"date":"2026-12-12","opp":"Cagliari","venue":"Trasf","gf":0,"ga":0,"over25":0,"htGoals":0,"xgF":0.44,"xgA":1.15,"sotF":1,"sotA":4,"kpF":7,"clrTot":52}]}]};
+
+    const CORR_2627 = [
+      { label: "Gol nel 1° Tempo (sblocca la gara)", r: 0.5080 },
+      { label: "Tiri in Porta (HST + AST)", r: 0.4137 },
+      { label: "xG Totali (Expected Goals)", r: 0.4004 },
+      { label: "Qualità del Tiro (xG per Tiro)", r: 0.3731 },
+      { label: "Passaggi Chiave (Shot Assists)", r: 0.1618 },
+      { label: "Fuorigioco (linea alta / profondità)", r: 0.1425 },
+      { label: "Tiri Totali (volume grezzo)", r: 0.1424 },
+      { label: "% Lanci Lunghi su Passaggi", r: 0.0925 },
+      { label: "Cross Totali (contro difesa chiusa)", r: -0.0668 },
+      { label: "Falli Totali (gara spezzettata)", r: -0.1030 },
+      { label: "Passaggi Completati (possesso orizzontale)", r: -0.1256 },
+      { label: "Spazzate Difensive (muro in area)", r: -0.1438 }
+    ];
+
+    const fmt = (n, d = 2) => n == null ? '—' : Number(n).toFixed(d).replace('.', ',');
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b === btn));
+        ['npxg', 'simulator', 'teams', 'validation', 'history'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    // ==========================================================
+    // 12-FEATURE MULTIVARIATE npxG RIDGE ENGINE (NO PENALTIES)
+    // ==========================================================
+    const NPXG_MODEL = {"lgTeamNpxG":1.4271,"cv":{"mae":0.5581,"rmse":0.6972,"rSide":0.4217,"rHome":0.3539,"rAway":0.4607,"rTotNpxG":0.2144,"rTotGoals":0.1718,"rWithMkt":0.6512},"ridge":{"features":["isHome","mult_npxG","att_npxG_adj","venue_att_npxG","form_att_npxG","form_def_npxGA","att_KP","def_SOT_conc","def_Corners_conc","poss_diff","def_LowBlock","strength_gap"],"intercept":1.42795,"weights":[0.06762,0.05421,0.05821,0.04544,0.04292,0.04155,0.05899,0.0277,0.04637,0.07298,-0.03201,0.01966],"means":[0.5,1.41531,1.42228,1.44168,1.44019,1.43285,11.15227,4.93217,4.81013,0,29.56982,0],"stds":[0.5,0.35637,0.26785,0.36799,0.33252,0.28731,2.77692,1.22532,1.17731,9.69323,3.31398,0.60518]},"teams":[{"team":"Atalanta","n":15,"attAdj":1.506,"defAdj":1.513,"hmAtt":1.786,"awAtt":1.257,"hmDef":1.598,"awDef":1.554,"l5Att":1.707,"l5Def":1.477,"l5RawAtt":1.74,"l5RawDef":1.53,"attKP":10.57,"defSOT":5.63,"defCor":6,"poss":48.6,"lowBlock":33.3},{"team":"Bologna","n":15,"attAdj":1.39,"defAdj":1.276,"hmAtt":1.373,"awAtt":1.46,"hmDef":1.43,"awDef":1.126,"l5Att":1.465,"l5Def":1.419,"l5RawAtt":1.61,"l5RawDef":1.41,"attKP":9.99,"defSOT":3.88,"defCor":5.07,"poss":47.5,"lowBlock":30.5},{"team":"Cagliari","n":15,"attAdj":1.063,"defAdj":1.511,"hmAtt":0.889,"awAtt":1.084,"hmDef":1.539,"awDef":1.688,"l5Att":0.928,"l5Def":1.437,"l5RawAtt":0.72,"l5RawDef":1.56,"attKP":8.34,"defSOT":5.66,"defCor":6.4,"poss":42.1,"lowBlock":32.7},{"team":"Como","n":15,"attAdj":1.454,"defAdj":1.313,"hmAtt":1.53,"awAtt":1.436,"hmDef":1.01,"awDef":1.523,"l5Att":1.191,"l5Def":1.305,"l5RawAtt":0.92,"l5RawDef":1.27,"attKP":11.84,"defSOT":2.92,"defCor":3.73,"poss":63.4,"lowBlock":28.9},{"team":"Fiorentina","n":15,"attAdj":1.577,"defAdj":1.252,"hmAtt":1.83,"awAtt":1.424,"hmDef":1.229,"awDef":1.278,"l5Att":1.761,"l5Def":1.243,"l5RawAtt":1.79,"l5RawDef":1,"attKP":13.33,"defSOT":4.7,"defCor":4.33,"poss":47.9,"lowBlock":29.1},{"team":"Frosinone","n":15,"attAdj":1.635,"defAdj":1.71,"hmAtt":1.797,"awAtt":1.615,"hmDef":1.692,"awDef":1.849,"l5Att":1.741,"l5Def":1.56,"l5RawAtt":1.93,"l5RawDef":1.62,"attKP":15.64,"defSOT":6.13,"defCor":5.93,"poss":46.6,"lowBlock":35.5},{"team":"Genoa","n":15,"attAdj":1.092,"defAdj":1.381,"hmAtt":0.979,"awAtt":1.042,"hmDef":1.344,"awDef":1.478,"l5Att":1.252,"l5Def":1.541,"l5RawAtt":1.2,"l5RawDef":1.64,"attKP":8.28,"defSOT":4.98,"defCor":4.93,"poss":42.9,"lowBlock":33.5},{"team":"Inter","n":15,"attAdj":2.191,"defAdj":1.211,"hmAtt":2.253,"awAtt":2.481,"hmDef":1.028,"awDef":1.342,"l5Att":1.948,"l5Def":1.391,"l5RawAtt":2.26,"l5RawDef":1.36,"attKP":16.33,"defSOT":4.56,"defCor":3.73,"poss":62.3,"lowBlock":30},{"team":"Juventus","n":15,"attAdj":1.343,"defAdj":0.916,"hmAtt":1.276,"awAtt":1.467,"hmDef":0.607,"awDef":0.995,"l5Att":1.422,"l5Def":1.119,"l5RawAtt":1.4,"l5RawDef":1.01,"attKP":11.28,"defSOT":2.84,"defCor":3.8,"poss":55.2,"lowBlock":25.9},{"team":"Lazio","n":15,"attAdj":1.372,"defAdj":1.276,"hmAtt":1.44,"awAtt":1.341,"hmDef":1.187,"awDef":1.247,"l5Att":1.403,"l5Def":1.347,"l5RawAtt":1.38,"l5RawDef":1.43,"attKP":10.38,"defSOT":4.42,"defCor":4.67,"poss":54.4,"lowBlock":28.6},{"team":"Lecce","n":15,"attAdj":1.255,"defAdj":1.603,"hmAtt":1.167,"awAtt":1.302,"hmDef":1.709,"awDef":1.597,"l5Att":1.129,"l5Def":1.343,"l5RawAtt":0.96,"l5RawDef":1.31,"attKP":8.97,"defSOT":4.74,"defCor":4.8,"poss":40.4,"lowBlock":34.7},{"team":"Milan","n":15,"attAdj":1.415,"defAdj":1.273,"hmAtt":1.626,"awAtt":1.37,"hmDef":1.21,"awDef":1.236,"l5Att":1.307,"l5Def":1.173,"l5RawAtt":1.37,"l5RawDef":0.96,"attKP":9.2,"defSOT":4.22,"defCor":3.87,"poss":57.5,"lowBlock":26.5},{"team":"Monza","n":15,"attAdj":1.254,"defAdj":1.487,"hmAtt":1.302,"awAtt":1.174,"hmDef":1.512,"awDef":1.491,"l5Att":1.146,"l5Def":1.492,"l5RawAtt":0.96,"l5RawDef":1.76,"attKP":9.26,"defSOT":5.51,"defCor":4.33,"poss":43.1,"lowBlock":28},{"team":"Napoli","n":15,"attAdj":1.655,"defAdj":1.126,"hmAtt":1.809,"awAtt":1.513,"hmDef":1.014,"awDef":1.274,"l5Att":1.712,"l5Def":1.096,"l5RawAtt":1.85,"l5RawDef":0.87,"attKP":12.7,"defSOT":3.97,"defCor":5.07,"poss":54,"lowBlock":29.7},{"team":"Parma","n":15,"attAdj":0.943,"defAdj":1.699,"hmAtt":0.912,"awAtt":0.732,"hmDef":1.665,"awDef":1.947,"l5Att":1.112,"l5Def":1.735,"l5RawAtt":0.92,"l5RawDef":2.12,"attKP":8.75,"defSOT":5.95,"defCor":7,"poss":39.8,"lowBlock":34.7},{"team":"Roma","n":15,"attAdj":2.105,"defAdj":1.349,"hmAtt":2.464,"awAtt":2.165,"hmDef":1.112,"awDef":1.417,"l5Att":2.233,"l5Def":1.386,"l5RawAtt":2.73,"l5RawDef":1.11,"attKP":16.35,"defSOT":4.35,"defCor":3.2,"poss":58.4,"lowBlock":27.1},{"team":"Sassuolo","n":15,"attAdj":1.309,"defAdj":1.688,"hmAtt":1.229,"awAtt":1.301,"hmDef":1.682,"awDef":1.884,"l5Att":1.123,"l5Def":1.999,"l5RawAtt":0.96,"l5RawDef":2.37,"attKP":10.28,"defSOT":6.5,"defCor":6.13,"poss":47.4,"lowBlock":29.6},{"team":"Torino","n":15,"attAdj":1.18,"defAdj":1.47,"hmAtt":1.237,"awAtt":1.052,"hmDef":1.469,"awDef":1.568,"l5Att":1.192,"l5Def":1.442,"l5RawAtt":1.01,"l5RawDef":1.61,"attKP":8.75,"defSOT":4.99,"defCor":5.4,"poss":48,"lowBlock":33.8},{"team":"Udinese","n":15,"attAdj":1.236,"defAdj":1.764,"hmAtt":1.232,"awAtt":1.119,"hmDef":1.992,"awDef":1.74,"l5Att":1.248,"l5Def":1.393,"l5RawAtt":1.09,"l5RawDef":1.41,"attKP":10.16,"defSOT":6.25,"defCor":5.47,"poss":50.2,"lowBlock":29.6},{"team":"Venezia","n":15,"attAdj":1.425,"defAdj":1.474,"hmAtt":1.536,"awAtt":1.345,"hmDef":1.615,"awDef":1.411,"l5Att":1.485,"l5Def":1.218,"l5RawAtt":1.56,"l5RawDef":0.99,"attKP":10.62,"defSOT":5.51,"defCor":5.27,"poss":50.2,"lowBlock":34.5}]};
+
+    const NPXG_LABELS = {
+      isHome: 'Fattore Campo (Casa / Trasferta)',
+      mult_npxG: 'Incrocio Attacco × Difesa Avv.',
+      att_npxG_adj: 'Attacco Stagione (corr. avv.)',
+      venue_att_npxG: 'Attacco Specifico Casa/Trasf',
+      form_att_npxG: 'Forma Attacco Ultime 5 (corr.)',
+      form_def_npxGA: 'Forma Difesa Avv. Ultime 5',
+      att_KP: 'Passaggi Chiave Creati',
+      def_SOT_conc: 'Tiri in Porta Concessi Avv.',
+      def_Corners_conc: 'Corner Concessi Avv. (pressione)',
+      poss_diff: 'Differenziale Possesso Palla',
+      def_LowBlock: 'Muro Difensivo Avv. (Spazz.+Bloc.)',
+      strength_gap: 'Gap di Forza Netta'
+    };
+
+    function predictSideNpxG(tSnap, oSnap, isHome) {
+      const lgM = NPXG_MODEL.lgTeamNpxG;
+      const venAtt = isHome ? tSnap.hmAtt : tSnap.awAtt;
+      const mult = (tSnap.attAdj * oSnap.defAdj) / lgM;
+      const gap = (tSnap.attAdj - tSnap.defAdj) - (oSnap.attAdj - oSnap.defAdj);
+      const rawMap = {
+        isHome: isHome ? 1 : 0,
+        mult_npxG: mult,
+        att_npxG_adj: tSnap.attAdj,
+        venue_att_npxG: venAtt,
+        form_att_npxG: tSnap.l5Att,
+        form_def_npxGA: oSnap.l5Def,
+        att_KP: tSnap.attKP,
+        def_SOT_conc: oSnap.defSOT,
+        def_Corners_conc: oSnap.defCor,
+        poss_diff: tSnap.poss - oSnap.poss,
+        def_LowBlock: oSnap.lowBlock,
+        strength_gap: gap
+      };
+      const R = NPXG_MODEL.ridge;
+      let total = R.intercept;
+      const contribs = [];
+      for (let j = 0; j < R.features.length; j++) {
+        const fk = R.features[j];
+        const z = (rawMap[fk] - R.means[j]) / R.stds[j];
+        const delta = R.weights[j] * z;
+        total += delta;
+        contribs.push({ key: fk, label: NPXG_LABELS[fk], val: rawMap[fk], delta });
+      }
+      total = Math.max(0.25, Math.min(3.40, total));
+      contribs.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+      return { npxg: total, intercept: R.intercept, contribs };
+    }
+
+    function poisson1X2(lamH, lamA) {
+      const pH = [], pA = [];
+      for (let k = 0; k <= 8; k++) {
+        let f = 1; for (let i = 2; i <= k; i++) f *= i;
+        pH.push(Math.exp(-lamH) * Math.pow(lamH, k) / f);
+        pA.push(Math.exp(-lamA) * Math.pow(lamA, k) / f);
+      }
+      let wH = 0, dr = 0, wA = 0, btts = 0;
+      for (let i = 0; i <= 8; i++) {
+        for (let j = 0; j <= 8; j++) {
+          const p = pH[i] * pA[j];
+          if (i > j) wH += p; else if (i === j) dr += p; else wA += p;
+          if (i >= 1 && j >= 1) btts += p;
+        }
+      }
+      return { wH: wH * 100, dr: dr * 100, wA: wA * 100, btts: btts * 100 };
+    }
+
+    const npxgHome = document.getElementById('npxg-home');
+    const npxgAway = document.getElementById('npxg-away');
+    NPXG_MODEL.teams.forEach(t => {
+      npxgHome.innerHTML += `<option value="${t.team}">${t.team}</option>`;
+      npxgAway.innerHTML += `<option value="${t.team}">${t.team}</option>`;
+    });
+    npxgHome.value = 'Lecce';
+    npxgAway.value = 'Inter';
+
+    document.getElementById('npxg-swap').addEventListener('click', () => {
+      const tmp = npxgHome.value; npxgHome.value = npxgAway.value; npxgAway.value = tmp;
+      renderNpxGPredictor();
+    });
+
+    const NPXG_PRESETS = [
+      { h: 'Lecce', a: 'Inter' },
+      { h: 'Inter', a: 'Lecce' },
+      { h: 'Roma', a: 'Juventus' },
+      { h: 'Atalanta', a: 'Napoli' },
+      { h: 'Fiorentina', a: 'Bologna' },
+      { h: 'Milan', a: 'Como' },
+      { h: 'Venezia', a: 'Monza' },
+      { h: 'Torino', a: 'Cagliari' }
+    ];
+
+    function renderNpxGPredictor() {
+      if (npxgHome.value === npxgAway.value) {
+        const other = NPXG_MODEL.teams.find(t => t.team !== npxgHome.value);
+        if (other) npxgAway.value = other.team;
+      }
+      const h = NPXG_MODEL.teams.find(x => x.team === npxgHome.value);
+      const a = NPXG_MODEL.teams.find(x => x.team === npxgAway.value);
+      const resH = predictSideNpxG(h, a, true);
+      const resA = predictSideNpxG(a, h, false);
+
+      // Update preset bar
+      const qbar = document.getElementById('npxg-quick-bar');
+      qbar.innerHTML = NPXG_PRESETS.map(pr => {
+        const th = NPXG_MODEL.teams.find(x => x.team === pr.h);
+        const ta = NPXG_MODEL.teams.find(x => x.team === pr.a);
+        const ph = predictSideNpxG(th, ta, true).npxg;
+        const pa = predictSideNpxG(ta, th, false).npxg;
+        const act = (npxgHome.value === pr.h && npxgAway.value === pr.a);
+        return `<button data-h="${pr.h}" data-a="${pr.a}" class="nq-btn pill-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer tabular-nums" data-active="${act}">${pr.h}–${pr.a} <span class="text-[var(--primary)] font-semibold">${fmt(ph,2)}–${fmt(pa,2)}</span></button>`;
+      }).join('');
+      qbar.querySelectorAll('.nq-btn').forEach(b => b.addEventListener('click', () => {
+        npxgHome.value = b.dataset.h; npxgAway.value = b.dataset.a; renderNpxGPredictor();
+      }));
+
+      const totNpxG = resH.npxg + resA.npxg;
+      const totWithPen = totNpxG + 0.18;
+      const dist = negBinDist(totWithPen, 10.0);
+      const mkt1x2 = poisson1X2(resH.npxg + 0.10, resA.npxg + 0.08);
+      const hShare = Math.round((resH.npxg / totNpxG) * 100);
+
+      document.getElementById('npxg-scoreboard').innerHTML = `
+        <div class="lg:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span class="font-semibold uppercase tracking-wider">npxG Attesi (senza rigori)</span>
+            <span>Base lega: 1,43 npxG / squadra</span>
+          </div>
+          <div class="grid grid-cols-3 items-center text-center gap-2 py-2">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">🏠 ${h.team}</div>
+              <div class="text-3xl font-bold tabular-nums text-[var(--primary)] mt-1">${fmt(resH.npxg, 2)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">npxG creati</div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)]">Totale npxG</div>
+              <div class="text-2xl font-bold tabular-nums">${fmt(totNpxG, 2)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">+rigori: <strong>${fmt(totWithPen, 2)}</strong></div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">✈️ ${a.team}</div>
+              <div class="text-3xl font-bold tabular-nums text-[var(--warning)] mt-1">${fmt(resA.npxg, 2)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">npxG creati</div>
+            </div>
+          </div>
+          <!-- Dominance bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs tabular-nums">
+              <span>Quota mole offensiva: <strong>${h.team} ${hShare}%</strong></span>
+              <span><strong>${100 - hShare}% ${a.team}</strong></span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+              <div class="bar-fill h-full" style="width:${hShare}%; background:var(--primary)"></div>
+              <div class="bar-fill h-full" style="width:${100-hShare}%; background:var(--warning)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Probabilità Derivate dagli npxG Separati</div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">Over 2.5 Gol</div>
+              <div class="text-xl font-bold text-[var(--success)]">${fmt(dist.over25*100, 1)}%</div>
+              <div class="text-[var(--muted-foreground)]">Quota equa: <strong>${fmt(1/dist.over25, 2)}</strong></div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">Goal / BTTS (Sì)</div>
+              <div class="text-xl font-bold text-[var(--primary)]">${fmt(mkt1x2.btts, 1)}%</div>
+              <div class="text-[var(--muted-foreground)]">Quota equa: <strong>${fmt(100/mkt1x2.btts, 2)}</strong></div>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1.5 text-xs tabular-nums">
+            <div class="text-[var(--muted-foreground)]">Esito 1X2 stimato (da npxG Casa vs Trasferta):</div>
+            <div class="grid grid-cols-3 text-center gap-1.5 font-semibold">
+              <div class="bg-[var(--background)] rounded p-1.5">1 (${h.team.slice(0,3).toUpperCase()})<div class="text-sm text-[var(--primary)]">${fmt(mkt1x2.wH,1)}%</div></div>
+              <div class="bg-[var(--background)] rounded p-1.5">X (Pari)<div class="text-sm">${fmt(mkt1x2.dr,1)}%</div></div>
+              <div class="bg-[var(--background)] rounded p-1.5">2 (${a.team.slice(0,3).toUpperCase()})<div class="text-sm text-[var(--warning)]">${fmt(mkt1x2.wA,1)}%</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const renderSideBreakdown = (teamName, oppName, res, accent) => {
+        const maxD = Math.max(0.20, ...res.contribs.map(c => Math.abs(c.delta)));
+        return `
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex justify-between items-baseline">
+              <h3 class="text-xs font-bold uppercase tracking-wider">Perché ${teamName} fa <span style="color:${accent}">${fmt(res.npxg,2)} npxG</span> vs ${oppName}</h3>
+              <span class="text-xs text-[var(--muted-foreground)] tabular-nums">Base ${fmt(res.intercept,2)}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${res.contribs.slice(0, 8).map(c => {
+                const pos = c.delta >= 0;
+                const pct = Math.min(100, Math.round((Math.abs(c.delta) / maxD) * 100));
+                const col = pos ? 'var(--success)' : 'var(--error)';
+                return `
+                  <div class="grid grid-cols-12 items-center gap-1.5 text-xs">
+                    <div class="col-span-6 truncate text-[var(--muted-foreground)]">${c.label}</div>
+                    <div class="col-span-4 flex items-center">
+                      <div class="w-1/2 flex justify-end pr-1">${!pos ? `<div class="bar-fill h-2 rounded-l-full" style="width:${Math.max(6,pct)}%; background:${col}"></div>` : ''}</div>
+                      <div class="w-px h-3.5 bg-[var(--border)]"></div>
+                      <div class="w-1/2 flex justify-start pl-1">${pos ? `<div class="bar-fill h-2 rounded-r-full" style="width:${Math.max(6,pct)}%; background:${col}"></div>` : ''}</div>
+                    </div>
+                    <div class="col-span-2 text-right font-mono font-semibold tabular-nums" style="color:${col}">${pos ? '+' : ''}${fmt(c.delta,2)}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      };
+
+      document.getElementById('npxg-contrib').innerHTML =
+        renderSideBreakdown(h.team, a.team, resH, 'var(--primary)') +
+        renderSideBreakdown(a.team, h.team, resA, 'var(--warning)');
+    }
+
+    npxgHome.addEventListener('change', renderNpxGPredictor);
+    npxgAway.addEventListener('change', renderNpxGPredictor);
+
+    // Negative Binomial probability mass & Over 2.5 (r = 10.0 dispersion)
+    function negBinDist(lambda, r = 10.0) {
+      const p = r / (r + lambda);
+      const q = 1.0 - p;
+      const p0 = Math.pow(p, r);
+      const p1 = p0 * r * q;
+      const p2 = p1 * (r + 1) * q / 2.0;
+      const p3 = p2 * (r + 2) * q / 3.0;
+      const over25 = Math.max(0.05, Math.min(0.90, 1.0 - (p0 + p1 + p2)));
+      const p4plus = Math.max(0, 1.0 - (p0 + p1 + p2 + p3));
+      return { p01: p0 + p1, p2, p3, p4plus, over25, under25: 1.0 - over25 };
+    }
+
+    // Exact Calibrated Matchup Engine (identical to walk-forward validated script!)
+    function computeCalibratedMatchup(hTeam, aTeam) {
+      const lg = MODEL.league;
+      const hSeas = hTeam.seas, aSeas = aTeam.seas;
+      const hHome = hTeam.home, aAway = aTeam.away;
+      const hL5 = hTeam.l5, aL5 = aTeam.l5;
+
+      const nHH = hHome.n, nAA = aAway.n;
+      const hGF_v = (hHome.gf * nHH + hSeas.gf * 5.0) / (nHH + 5.0);
+      const hGA_v = (hHome.ga * nHH + hSeas.ga * 5.0) / (nHH + 5.0);
+      const aGF_v = (aAway.gf * nAA + aSeas.gf * 5.0) / (nAA + 5.0);
+      const aGA_v = (aAway.ga * nAA + aSeas.ga * 5.0) / (nAA + 5.0);
+
+      const hXGF_v = (hHome.xgF * nHH + hTeam.adjXGF * 5.0) / (nHH + 5.0);
+      const hXGA_v = (hHome.xgA * nHH + hTeam.adjXGA * 5.0) / (nHH + 5.0);
+      const aXGF_v = (aAway.xgF * nAA + aTeam.adjXGF * 5.0) / (nAA + 5.0);
+      const aXGA_v = (aAway.xgA * nAA + aTeam.adjXGA * 5.0) / (nAA + 5.0);
+
+      const hSOTF_v = (hHome.sotF * nHH + hSeas.sotF * 5.0) / (nHH + 5.0);
+      const hSOTA_v = (hHome.sotA * nHH + hSeas.sotA * 5.0) / (nHH + 5.0);
+      const aSOTF_v = (aAway.sotF * nAA + aSeas.sotF * 5.0) / (nAA + 5.0);
+      const aSOTA_v = (aAway.sotA * nAA + aSeas.sotA * 5.0) / (nAA + 5.0);
+
+      const halfXG = lg.totXG / 2.0;
+      const lgHomeXG = lg.totXG * 0.535;
+      const lgAwayXG = lg.totXG * 0.465;
+
+      // 1. Multiplicative Opponent-Adj + Venue xG (38%)
+      const expHomeXG = lgHomeXG * (0.70 * (hTeam.adjXGF / halfXG) + 0.30 * (hXGF_v / lgHomeXG)) * (0.70 * (aTeam.adjXGA / halfXG) + 0.30 * (aXGA_v / lgHomeXG));
+      const expAwayXG = lgAwayXG * (0.70 * (aTeam.adjXGF / halfXG) + 0.30 * (aXGF_v / lgAwayXG)) * (0.70 * (hTeam.adjXGA / halfXG) + 0.30 * (hXGA_v / lgAwayXG));
+      const compXG_Seas = expHomeXG + expAwayXG;
+
+      // 2. Last-5 Recency-Weighted Form (24%)
+      const hL5Att = (0.75 * hL5.xgF + 0.25 * halfXG) / halfXG;
+      const hL5Def = (0.75 * hL5.xgA + 0.25 * halfXG) / halfXG;
+      const aL5Att = (0.75 * aL5.xgF + 0.25 * halfXG) / halfXG;
+      const aL5Def = (0.75 * aL5.xgA + 0.25 * halfXG) / halfXG;
+      const expXG_L5 = lgHomeXG * hL5Att * aL5Def + lgAwayXG * aL5Att * hL5Def;
+      const expGoals_L5 = ((hL5.gf + aL5.ga) / 2.0) + ((aL5.gf + hL5.ga) / 2.0);
+      const compForm_L5 = 0.45 * expXG_L5 + 0.55 * expGoals_L5;
+
+      // 3. Shots on Target + Key Passes Volume (20%)
+      const sotMatch = 0.65 * (((hSOTF_v + aSOTA_v) / 2.0) + ((aSOTF_v + hSOTA_v) / 2.0)) + 0.35 * (((hL5.sotF + aL5.sotA) / 2.0) + ((aL5.sotF + hL5.sotA) / 2.0));
+      const kpMatch = ((hSeas.kpF + aSeas.kpA) / 2.0) + ((aSeas.kpF + hSeas.kpA) / 2.0);
+      const compVolume = lg.totXG * (0.70 * (sotMatch / lg.sot) + 0.30 * (kpMatch / lg.kp));
+
+      // 4. Venue-Blended Actual Goals / Finishing (18%)
+      const compGoals_Venue = ((hGF_v + aGA_v) / 2.0) + ((aGF_v + hGA_v) / 2.0);
+
+      const coreLambda = 0.38 * compXG_Seas + 0.24 * compForm_L5 + 0.20 * compVolume + 0.18 * compGoals_Venue;
+
+      // Tactical Modifiers (+Shot Quality, +1H Opening Rate, -LowBlock Clearances)
+      const sqMatch = (Math.sqrt(hSeas.xgPerShotF * aSeas.xgPerShotA) + Math.sqrt(aSeas.xgPerShotF * hSeas.xgPerShotA)) / 2.0;
+      const sqDelta = (sqMatch / lg.shotQ) - 1.0;
+      const htRateMatch = 0.6 * ((hSeas.htGoalRate + aSeas.htGoalRate) / 2.0) + 0.4 * ((hL5.htGoalRate + aL5.htGoalRate) / 2.0);
+      const htDelta = (htRateMatch / lg.htRate) - 1.0;
+      const lowBlockMatch = 0.7 * ((hSeas.clrTot + aSeas.clrTot) / 2.0) + 0.3 * ((hL5.clrTot + aL5.clrTot) / 2.0);
+      const lowBlockDelta = (lowBlockMatch / lg.clr) - 1.0;
+
+      const tactMult = Math.max(0.88, Math.min(1.12, 1.0 + 0.12 * sqDelta + 0.12 * htDelta - 0.08 * lowBlockDelta));
+      const rawLambda = coreLambda * tactMult;
+
+      // Empirical Bayes Shrinkage (k = 8.0 -> 34.8% shrink at G15)
+      const nAvg = (hSeas.n + aSeas.n) / 2.0;
+      const shrink = 8.0 / (nAvg + 8.0);
+      const anchor = 0.60 * lg.totXG + 0.40 * 2.62;
+      const calLambda = (1.0 - shrink) * rawLambda + shrink * anchor;
+      const dist = negBinDist(calLambda, 10.0);
+
+      // Split expected goals approximately between Home & Away
+      const hShare = expHomeXG / Math.max(0.2, compXG_Seas);
+      const calHomeG = calLambda * hShare;
+      const calAwayG = calLambda * (1.0 - hShare);
+
+      return {
+        dist, calLambda, rawLambda, anchor, shrink,
+        calHomeG, calAwayG,
+        compXG_Seas, compForm_L5, compVolume, compGoals_Venue,
+        tactMult, sqDelta, htDelta, lowBlockDelta, sotMatch, kpMatch
+      };
+    }
+
+    // Populate Simulator Dropdowns
+    const simHome = document.getElementById('sim-home');
+    const simAway = document.getElementById('sim-away');
+    MODEL.teams.forEach(t => {
+      simHome.innerHTML += `<option value="${t.team}">${t.team}</option>`;
+      simAway.innerHTML += `<option value="${t.team}">${t.team}</option>`;
+    });
+    simHome.value = 'Roma';
+    simAway.value = 'Juventus';
+
+    const MD16_FIXTURES = [
+      { h: 'Atalanta', a: 'Napoli', dt: 'Dom 20:45' },
+      { h: 'Roma', a: 'Juventus', dt: 'Sab 20:45' },
+      { h: 'Fiorentina', a: 'Bologna', dt: 'Dom 12:30' },
+      { h: 'Venezia', a: 'Monza', dt: 'Dom 15:00' },
+      { h: 'Genoa', a: 'Udinese', dt: 'Dom 18:00' },
+      { h: 'Sassuolo', a: 'Parma', dt: 'Sab 15:00' },
+      { h: 'Milan', a: 'Como', dt: 'Sab 18:00' },
+      { h: 'Torino', a: 'Cagliari', dt: 'Dom 15:00' }
+    ];
+
+    function renderMD16Bar() {
+      const bar = document.getElementById('md16-bar');
+      bar.innerHTML = MD16_FIXTURES.map(f => {
+        const th = MODEL.teams.find(x => x.team === f.h);
+        const ta = MODEL.teams.find(x => x.team === f.a);
+        const res = computeCalibratedMatchup(th, ta);
+        const active = (simHome.value === f.h && simAway.value === f.a);
+        return `
+          <button data-h="${f.h}" data-a="${f.a}" class="md16-btn pill-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer tabular-nums" data-active="${active}">
+            ${f.h}–${f.a} <span class="text-[var(--success)] font-semibold">${fmt(res.dist.over25*100,1)}%</span> <span class="text-[var(--muted-foreground)]">(${f.dt})</span>
+          </button>`;
+      }).join('');
+      bar.querySelectorAll('.md16-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          simHome.value = b.dataset.h;
+          simAway.value = b.dataset.a;
+          renderSimulator();
+        });
+      });
+    }
+
+    let lastSimResult = null;
+    function renderValueChecker() {
+      if (!lastSimResult) return;
+      const oOver = parseFloat(document.getElementById('odd-over').value);
+      const oUnder = parseFloat(document.getElementById('odd-under').value);
+      const pOver = lastSimResult.dist.over25;
+      const pUnder = lastSimResult.dist.under25;
+      const fairO = 1.0 / pOver;
+      const fairU = 1.0 / pUnder;
+      const el = document.getElementById('value-output');
+      if (isNaN(oOver) || oOver <= 1.01) { el.innerHTML = ''; return; }
+
+      const evOver = (pOver * oOver - 1.0) * 100;
+      const evUnder = (!isNaN(oUnder) && oUnder > 1.01) ? (pUnder * oUnder - 1.0) * 100 : null;
+      const aggio = (!isNaN(oUnder) && oUnder > 1.01) ? (((1/oOver) + (1/oUnder) - 1.0) * 100) : null;
+      const cleanImpOver = (!isNaN(oUnder) && oUnder > 1.01) ? ((1/oOver) / ((1/oOver) + (1/oUnder)) * 100) : (100 / oOver);
+      const edgeOver = (pOver * 100) - cleanImpOver;
+
+      let badgeO = '⚖️ Quota vicina al valore equo';
+      let colO = 'var(--primary)';
+      if (evOver >= 3.0) { badgeO = '✅ VALORE POSITIVO (+EV) sull\'Over!'; colO = 'var(--success)'; }
+      else if (evOver <= -3.0) { badgeO = '⛔ Quota Over sottopagata (-EV)'; colO = 'var(--error)'; }
+
+      el.innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">Valutazione Quota Over 2.5 (${fmt(oOver,2)})</div>
+          <div class="text-base font-bold tabular-nums" style="color:${colO}">EV: ${evOver >= 0 ? '+' : ''}${fmt(evOver, 1)}%</div>
+          <div class="font-medium" style="color:${colO}">${badgeO}</div>
+          <div class="text-[var(--muted-foreground)]">Serve quota &gt; <strong>${fmt(fairO,2)}</strong> per valore positivo.</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">Confronto Probabilità (senza aggio)</div>
+          <div class="text-base font-bold tabular-nums">Modello ${fmt(pOver*100,1)}% vs Mercato ${fmt(cleanImpOver,1)}%</div>
+          <div class="${edgeOver >= 2 ? 'text-[var(--success)]' : (edgeOver <= -2 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]')} font-medium">Differenza (Edge): ${edgeOver >= 0 ? '+' : ''}${fmt(edgeOver, 1)} punti %</div>
+          <div class="text-[var(--muted-foreground)]">${aggio !== null ? `Aggio stimato bookmaker: <strong>${fmt(aggio, 1)}%</strong>` : 'Inserisci anche Under per calcolare l\'aggio'}</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">Lato opposto: Under 2.5 ${evUnder !== null ? `(${fmt(oUnder,2)})` : ''}</div>
+          <div class="text-base font-bold tabular-nums ${evUnder !== null && evUnder >= 3 ? 'text-[var(--success)]' : ''}">${evUnder !== null ? `EV Under: ${evUnder >= 0 ? '+' : ''}${fmt(evUnder, 1)}%` : '—'}</div>
+          <div class="text-[var(--muted-foreground)]">Quota equa Under: <strong>${fmt(fairU,2)}</strong></div>
+          <div class="text-[var(--muted-foreground)]">Spesso il valore nascosto è sull'Under se l'Over è troppo schiacciato.</div>
+        </div>`;
+    }
+    document.getElementById('odd-over').addEventListener('input', renderValueChecker);
+    document.getElementById('odd-under').addEventListener('input', renderValueChecker);
+
+    document.getElementById('swap-teams').addEventListener('click', () => {
+      const tmp = simHome.value;
+      simHome.value = simAway.value;
+      simAway.value = tmp;
+      renderSimulator();
+    });
+
+    function renderSimulator() {
+      if (simHome.value === simAway.value) {
+        const other = MODEL.teams.find(t => t.team !== simHome.value);
+        if (other) simAway.value = other.team;
+      }
+      const h = MODEL.teams.find(x => x.team === simHome.value);
+      const a = MODEL.teams.find(x => x.team === simAway.value);
+      const r = computeCalibratedMatchup(h, a);
+      lastSimResult = r;
+      renderMD16Bar();
+      renderValueChecker();
+
+      const overPct = r.dist.over25 * 100;
+      const underPct = r.dist.under25 * 100;
+      const fairOver = 1.0 / r.dist.over25;
+      const fairUnder = 1.0 / r.dist.under25;
+
+      let verdict = 'Equilibrio Over / Under';
+      let vColor = 'var(--primary)';
+      if (overPct >= 62) { verdict = 'Forte profilo Over 2.5'; vColor = 'var(--success)'; }
+      else if (overPct >= 56) { verdict = 'Leggera tendenza Over 2.5'; vColor = 'var(--success)'; }
+      else if (overPct <= 46) { verdict = 'Profilo orientato Under 2.5'; vColor = 'var(--error)'; }
+
+      // Reliability warnings (e.g. xG vs Goals divergence!)
+      const warnings = [];
+      if (Math.abs(h.l5.gf - h.l5.xgF) >= 0.75) {
+        warnings.push(`${h.team} nelle ultime 5 ha segnato ${fmt(h.l5.gf,2)} gol con ${fmt(h.l5.xgF,2)} xG (${h.l5.gf > h.l5.xgF ? 'cinismo sopra gli xG' : 'spreco sotto gli xG'}): il modello bilancia entrambi.`);
+      }
+      if (Math.abs(a.l5.gf - a.l5.xgF) >= 0.75) {
+        warnings.push(`${a.team} nelle ultime 5 ha segnato ${fmt(a.l5.gf,2)} gol con ${fmt(a.l5.xgF,2)} xG (${a.l5.gf > a.l5.xgF ? 'cinismo sopra gli xG' : 'spreco sotto gli xG'}): il modello bilancia entrambi.`);
+      }
+
+      const tactPct = (r.tactMult - 1.0) * 100;
+
+      document.getElementById('sim-main-cards').innerHTML = `
+        <!-- Left 5 cols: Probability & Goal Distribution -->
+        <div class="lg:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Probabilità Calibrata</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold" style="background:color-mix(in srgb, ${vColor} 18%, transparent); color:${vColor}">${verdict}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">OVER 2.5 GOL</div>
+                <div class="text-3xl font-bold tabular-nums text-[var(--success)] mt-0.5">${fmt(overPct, 1)}%</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Quota equa: <strong class="text-[var(--foreground)] tabular-nums">${fmt(fairOver, 2)}</strong></div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">UNDER 2.5 GOL</div>
+                <div class="text-3xl font-bold tabular-nums text-[var(--foreground)] mt-0.5">${fmt(underPct, 1)}%</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Quota equa: <strong class="text-[var(--foreground)] tabular-nums">${fmt(fairUnder, 2)}</strong></div>
+              </div>
+            </div>
+
+            <div class="mt-3 bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 flex items-center justify-between text-xs tabular-nums">
+              <span>Gol attesi calibrati: <strong class="text-sm">${fmt(r.calLambda, 2)}</strong> <span class="text-[var(--muted-foreground)]">(${h.team} ${fmt(r.calHomeG,2)} – ${fmt(r.calAwayG,2)} ${a.team})</span></span>
+            </div>
+          </div>
+
+          <!-- Goal Distribution Bars -->
+          <div class="space-y-1.5 pt-1">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Distribuzione Gol Stimata (Negative Binomial)</div>
+            ${[
+              { lbl: '0 o 1 gol (Under netto)', p: r.dist.p01 * 100, col: 'var(--muted-foreground)' },
+              { lbl: 'Esattamente 2 gol (Under limite)', p: r.dist.p2 * 100, col: 'var(--chart-2)' },
+              { lbl: 'Esattamente 3 gol (Over)', p: r.dist.p3 * 100, col: 'var(--success)' },
+              { lbl: '4 o più gol (Over largo)', p: r.dist.p4plus * 100, col: 'var(--primary)' }
+            ].map(b => `
+              <div class="space-y-0.5 text-xs">
+                <div class="flex justify-between tabular-nums">
+                  <span>${b.lbl}</span>
+                  <span class="font-semibold">${fmt(b.p, 1)}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                  <div class="bar-fill h-full rounded-full" style="width:${Math.round(b.p)}%; background:${b.col}"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Right 7 cols: Transparent Formula Breakdown -->
+        <div class="lg:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Scomposizione del Modello (perché esce ${fmt(overPct,1)}%)</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">Freno shrinkage: -${fmt(r.shrink*100, 0)}% verso ancora (${fmt(r.anchor,2)})</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>1. xG Att×Dif (Stagione + Casa/Trasf)</span>
+                <span class="font-mono">peso 38%</span>
+              </div>
+              <div class="text-base font-bold tabular-nums">${fmt(r.compXG_Seas, 2)} gol</div>
+              <div class="text-[var(--muted-foreground)]">Corretto per forza avversari e fattore campo</div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>2. Forma Ultime 5 (xG + Gol recenti)</span>
+                <span class="font-mono">peso 24%</span>
+              </div>
+              <div class="text-base font-bold tabular-nums">${fmt(r.compForm_L5, 2)} gol</div>
+              <div class="text-[var(--muted-foreground)]">Ultime 5 pesate per recenza e smorzate</div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>3. Volume Tiri in Porta + Pass. Chiave</span>
+                <span class="font-mono">peso 20%</span>
+              </div>
+              <div class="text-base font-bold tabular-nums">${fmt(r.compVolume, 2)} gol</div>
+              <div class="text-[var(--muted-foreground)]">${fmt(r.sotMatch,1)} TP/g • ${fmt(r.kpMatch,1)} passaggi chiave/g</div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>4. Concretezza Gol Casa/Trasf</span>
+                <span class="font-mono">peso 18%</span>
+              </div>
+              <div class="text-base font-bold tabular-nums">${fmt(r.compGoals_Venue, 2)} gol</div>
+              <div class="text-[var(--muted-foreground)]">Cinismo attaccanti e tenuta portieri</div>
+            </div>
+          </div>
+
+          <!-- Tactical Modifiers Pill Bar -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-semibold">Modificatore Tattico Complessivo</span>
+              <span class="font-mono font-bold tabular-nums ${tactPct >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${tactPct >= 0 ? '+' : ''}${fmt(tactPct, 1)}% (da ${fmt(r.rawLambda / r.tactMult, 2)} → ${fmt(r.rawLambda, 2)} grezzi → ${fmt(r.calLambda, 2)} calibrati)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center tabular-nums">
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded p-1.5">
+                <div class="text-[var(--muted-foreground)]">Qualità Tiro (xG/T)</div>
+                <div class="font-semibold ${r.sqDelta >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${r.sqDelta >= 0 ? '+' : ''}${fmt(r.sqDelta*100, 1)}% vs lega</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded p-1.5">
+                <div class="text-[var(--muted-foreground)]">Sblocco 1° Tempo</div>
+                <div class="font-semibold ${r.htDelta >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${r.htDelta >= 0 ? '+' : ''}${fmt(r.htDelta*100, 1)}% vs lega</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded p-1.5">
+                <div class="text-[var(--muted-foreground)]">Muro / Spazzate</div>
+                <div class="font-semibold ${r.lowBlockDelta <= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${r.lowBlockDelta >= 0 ? '+' : ''}${fmt(r.lowBlockDelta*100, 1)}% spazzate</div>
+              </div>
+            </div>
+          </div>
+
+          ${warnings.length ? `<div class="text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 text-[var(--muted-foreground)]">💡 <strong>Nota xG vs Gol:</strong> ${warnings.join(' ')}</div>` : ''}
+        </div>
+      `;
+
+      // Venue Head-to-Head Table (Home team AT HOME vs Away team AWAY!)
+      document.getElementById('sim-h2h-venue').innerHTML = `
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+          Confronto Specifico Campo: ${h.team} IN CASA (${h.home.n} gare) vs ${a.team} IN TRASFERTA (${a.away.n} gare)
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 text-left">Metrica 2026/27</th>
+                <th class="py-1.5 text-right">🏠 ${h.team} (Casa)</th>
+                <th class="py-1.5 text-right">${h.team} (Ultime 5)</th>
+                <th class="py-1.5 text-right">✈️ ${a.team} (Trasferta)</th>
+                <th class="py-1.5 text-right">${a.team} (Ultime 5)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-1.5">Gol Fatti / Subiti</td><td class="py-1.5 text-right font-semibold">${fmt(h.home.gf,2)} / ${fmt(h.home.ga,2)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.gf,2)} / ${fmt(h.l5.ga,2)}</td><td class="py-1.5 text-right font-semibold">${fmt(a.away.gf,2)} / ${fmt(a.away.ga,2)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.gf,2)} / ${fmt(a.l5.ga,2)}</td></tr>
+              <tr><td class="py-1.5">xG Creati / Concessi</td><td class="py-1.5 text-right font-semibold text-[var(--primary)]">${fmt(h.home.xgF,2)} / ${fmt(h.home.xgA,2)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.xgF,2)} / ${fmt(h.l5.xgA,2)}</td><td class="py-1.5 text-right font-semibold text-[var(--primary)]">${fmt(a.away.xgF,2)} / ${fmt(a.away.xgA,2)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.xgF,2)} / ${fmt(a.l5.xgA,2)}</td></tr>
+              <tr><td class="py-1.5">Tiri in Porta Fatti / Subiti</td><td class="py-1.5 text-right">${fmt(h.home.sotF,1)} / ${fmt(h.home.sotA,1)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.sotF,1)} / ${fmt(h.l5.sotA,1)}</td><td class="py-1.5 text-right">${fmt(a.away.sotF,1)} / ${fmt(a.away.sotA,1)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.sotF,1)} / ${fmt(a.l5.sotA,1)}</td></tr>
+              <tr><td class="py-1.5">Qualità Tiro (xG/Tiro att / dif)</td><td class="py-1.5 text-right">${fmt(h.home.xgPerShotF,3)} / ${fmt(h.home.xgPerShotA,3)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.xgPerShotF,3)}</td><td class="py-1.5 text-right">${fmt(a.away.xgPerShotF,3)} / ${fmt(a.away.xgPerShotA,3)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.xgPerShotF,3)}</td></tr>
+              <tr><td class="py-1.5">Passaggi Chiave Fatti / Concessi</td><td class="py-1.5 text-right">${fmt(h.home.kpF,1)} / ${fmt(h.home.kpA,1)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.kpF,1)}</td><td class="py-1.5 text-right">${fmt(a.away.kpF,1)} / ${fmt(a.away.kpA,1)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.kpF,1)}</td></tr>
+              <tr><td class="py-1.5">% Partite con Gol nel 1° Tempo</td><td class="py-1.5 text-right">${fmt(h.home.htGoalRate*100,0)}%</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.htGoalRate*100,0)}%</td><td class="py-1.5 text-right">${fmt(a.away.htGoalRate*100,0)}%</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.htGoalRate*100,0)}%</td></tr>
+              <tr><td class="py-1.5">Possesso % • Lanci Lunghi % • Spazzate</td><td class="py-1.5 text-right">${fmt(h.home.possF,0)}% • ${fmt(h.home.longBallPct,1)}% • ${fmt(h.home.clrTot,0)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(h.l5.clrTot,0)} spazz.</td><td class="py-1.5 text-right">${fmt(a.away.possF,0)}% • ${fmt(a.away.longBallPct,1)}% • ${fmt(a.away.clrTot,0)}</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">${fmt(a.l5.clrTot,0)} spazz.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Last 5 games cards
+      const renderMini5 = (team, role) => `
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold">${team.team} <span class="text-[var(--muted-foreground)] font-normal">— Ultime 5 (${role})</span></span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">xG Corr. Avv: ${fmt(team.adjXGF,2)} F / ${fmt(team.adjXGA,2)} S</span>
+          </div>
+          <div class="space-y-1.5">
+            ${team.last5Games.map(m => `
+              <div class="flex items-center justify-between text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 tabular-nums gap-2">
+                <span class="truncate w-28"><span class="text-[var(--muted-foreground)]">${m.venue === 'Casa' ? 'C' : 'T'}</span> vs ${m.opp}</span>
+                <span class="font-bold">${m.gf}–${m.ga} <span class="text-[var(--muted-foreground)] font-normal">(1°T: ${m.htGoals}g)</span></span>
+                <span class="text-[var(--primary)]">xG ${fmt(m.xgF,2)}–${fmt(m.xgA,2)}</span>
+                <span class="text-[var(--muted-foreground)] hidden sm:inline">TP ${m.sotF}-${m.sotA} • PK ${m.kpF}</span>
+                <span class="px-1.5 py-0.5 rounded font-semibold ${m.over25 ? 'bg-[var(--success)]/20 text-[var(--success)]' : 'bg-[var(--border)]/60 text-[var(--muted-foreground)]'}">${m.over25 ? 'O2.5' : 'U2.5'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      document.getElementById('sim-last5').innerHTML = renderMini5(h, 'Casa') + renderMini5(a, 'Trasferta');
+    }
+
+    simHome.addEventListener('change', renderSimulator);
+    simAway.addEventListener('change', renderSimulator);
+
+    // Precompute all 380 pairings to show Top 6 Over & Top 6 Under
+    const allPairings = [];
+    for (const h of MODEL.teams) {
+      for (const a of MODEL.teams) {
+        if (h.team === a.team) continue;
+        const r = computeCalibratedMatchup(h, a);
+        allPairings.push({ home: h.team, away: a.team, prob: r.dist.over25 * 100, lambda: r.calLambda });
+      }
+    }
+    allPairings.sort((x, y) => y.prob - x.prob);
+
+    function renderPairingList(elId, list, isOver) {
+      const el = document.getElementById(elId);
+      el.innerHTML = list.map(p => `
+        <button data-h="${p.home}" data-a="${p.away}" class="pair-jump w-full flex items-center justify-between text-xs bg-[var(--background)] hover:opacity-85 border border-[var(--border)] rounded-lg px-3 py-2 cursor-pointer tabular-nums">
+          <span class="font-medium">🏠 ${p.home} <span class="text-[var(--muted-foreground)]">vs</span> ✈️ ${p.away}</span>
+          <span class="font-bold ${isOver ? 'text-[var(--success)]' : 'text-[var(--primary)]'}">${fmt(p.prob, 1)}% Over <span class="text-[var(--muted-foreground)] font-normal">(${fmt(p.lambda, 2)} gol)</span></span>
+        </button>
+      `).join('');
+      el.querySelectorAll('.pair-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          simHome.value = btn.dataset.h;
+          simAway.value = btn.dataset.a;
+          renderSimulator();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+    renderPairingList('top-over-list', allPairings.slice(0, 6), true);
+    renderPairingList('top-under-list', [...allPairings].reverse().slice(0, 6), false);
+
+    // TAB 2: Teams Table (Season / Home / Away / L5)
+    let currentSlice = 'seas';
+    let selectedTeam = null;
+
+    function getSortMetric(t, sliceKey, metric) {
+      const s = t[sliceKey];
+      if (metric === 'totXG') return s.xgF + s.xgA;
+      if (metric === 'sotTot') return s.sotF + s.sotA;
+      return s[metric] ?? 0;
+    }
+
+    function renderTeamsTable() {
+      const sortKey = document.getElementById('team-sort').value;
+      const sorted = [...MODEL.teams].sort((a, b) => getSortMetric(b, currentSlice, sortKey) - getSortMetric(a, currentSlice, sortKey));
+      const tbody = document.getElementById('teams-table-body');
+      tbody.innerHTML = sorted.map(t => {
+        const s = t[currentSlice];
+        const isSel = selectedTeam === t.team;
+        return `
+          <tr class="cursor-pointer hover:bg-[var(--background)] ${isSel ? 'bg-[var(--background)] font-semibold' : ''}" data-team="${t.team}">
+            <td class="py-2.5 pr-2 font-medium">${t.team}</td>
+            <td class="py-2.5 px-1.5 text-center text-[var(--muted-foreground)]">${s.n}</td>
+            <td class="py-2.5 px-1.5 text-right font-semibold text-[var(--success)]">${fmt(s.over25 * 100, 0)}%</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.gf, 2)} / ${fmt(s.ga, 2)}</td>
+            <td class="py-2.5 px-1.5 text-right text-[var(--primary)] font-medium">${fmt(s.xgF, 2)} / ${fmt(s.xgA, 2)}</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.sotF, 1)} / ${fmt(s.sotA, 1)}</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.xgPerShotF, 3)}</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.kpF, 1)}</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.htGoalRate * 100, 0)}%</td>
+            <td class="py-2.5 px-1.5 text-right">${fmt(s.possF, 0)}%</td>
+            <td class="py-2.5 pl-1.5 text-right text-[var(--muted-foreground)]">${fmt(s.clrTot, 1)}</td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('tr').forEach(tr => {
+        tr.addEventListener('click', () => {
+          selectedTeam = tr.dataset.team;
+          renderTeamsTable();
+          renderTeamDetail(selectedTeam);
+        });
+      });
+    }
+
+    function renderTeamDetail(name) {
+      const t = MODEL.teams.find(x => x.team === name);
+      if (!t) return;
+      const panel = document.getElementById('team-detail-panel');
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">${t.team} — Ultime 5 partite &amp; Differenza Casa/Trasferta (2026/27)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Casa: ${fmt(t.home.gf,2)}–${fmt(t.home.ga,2)} gol (${fmt(t.home.xgF,2)}–${fmt(t.home.xgA,2)} xG) • Trasferta: ${fmt(t.away.gf,2)}–${fmt(t.away.ga,2)} gol (${fmt(t.away.xgF,2)}–${fmt(t.away.xgA,2)} xG) • Lanci lunghi: ${fmt(t.seas.longBallPct,1)}%</p>
+          </div>
+          <button id="close-detail" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] cursor-pointer">Chiudi</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          ${t.last5Games.map(m => `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 text-xs space-y-1 tabular-nums">
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>${m.date.slice(5)}</span><span>${m.venue}</span></div>
+              <div class="font-semibold truncate">vs ${m.opp}</div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold">${m.gf}–${m.ga}</span>
+                <span class="px-1.5 py-0.5 rounded font-semibold ${m.over25 ? 'bg-[var(--success)]/20 text-[var(--success)]' : 'bg-[var(--border)]/60 text-[var(--muted-foreground)]'}">${m.over25 ? 'O2.5' : 'U2.5'}</span>
+              </div>
+              <div class="text-[var(--primary)]">xG: ${fmt(m.xgF,2)} – ${fmt(m.xgA,2)}</div>
+              <div class="text-[var(--muted-foreground)]">TP: ${m.sotF}-${m.sotA} • PK: ${m.kpF} • 1°T: ${m.htGoals}g</div>
+            </div>
+          `).join('')}
+        </div>`;
+      document.getElementById('close-detail').addEventListener('click', () => {
+        selectedTeam = null;
+        panel.classList.add('hidden');
+        renderTeamsTable();
+      });
+    }
+
+    document.querySelectorAll('.tslice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tslice-btn').forEach(b => b.dataset.active = (b === btn));
+        currentSlice = btn.dataset.slice;
+        renderTeamsTable();
+      });
+    });
+    document.getElementById('team-sort').addEventListener('change', renderTeamsTable);
+
+    // TAB 3: 2026/27 Correlations Chart
+    document.getElementById('corr-2627-chart').innerHTML = CORR_2627.map(it => {
+      const pos = it.r >= 0;
+      const pct = Math.min(100, Math.round((Math.abs(it.r) / 0.52) * 100));
+      const color = pos ? 'var(--success)' : 'var(--error)';
+      return `
+        <div class="grid grid-cols-12 items-center gap-2 text-xs">
+          <div class="col-span-6 truncate font-medium">${it.label}</div>
+          <div class="col-span-4 flex items-center">
+            <div class="w-1/2 flex justify-end pr-1">
+              ${!pos ? `<div class="bar-fill h-2.5 rounded-l-full" style="width:${Math.max(5, pct)}%; background:${color}"></div>` : ''}
+            </div>
+            <div class="w-px h-4 bg-[var(--border)]"></div>
+            <div class="w-1/2 flex justify-start pl-1">
+              ${pos ? `<div class="bar-fill h-2.5 rounded-r-full" style="width:${Math.max(5, pct)}%; background:${color}"></div>` : ''}
+            </div>
+          </div>
+          <div class="col-span-2 text-right font-mono font-semibold tabular-nums" style="color:${color}">${pos ? '+' : ''}${fmt(it.r, 2)}</div>
+        </div>`;
+    }).join('');
+
+    // Initial render
+    renderNpxGPredictor();
+    renderSimulator();
+    renderTeamsTable();
+  </script>
+</body>
+</html>
